@@ -1,0 +1,119 @@
+--- # HomeboxFeature
+guid: 963a49f4-1bca-4fe6-a59d-ffb036335f87
+name: Homebox PostgreSQL 18 Utilities
+version: 1
+description:
+  content: |-
+    Tools needed to automatically configure PostgreSQL
+--- # HomeboxFunction
+name: 'postgres-18-vacuum'
+guid: 'b9b6f563-6af2-407b-84ba-29cde364ea44'
+description:
+  content: |-
+    Optimize PostgreSQL data files to speed up processing.
+version: "1"
+distributor: "finderdirect"
+selector:
+  families:
+    - "1d26d19e-f4ec-4f15-8f46-f4b1f1f4c35f" # PostgreSQL-18
+return_type: NONE
+params:
+  - name: targetHost
+    type: STRING
+    mandatory: true
+    user_override: false
+    secret: false
+    binding_hints:
+      - "${target.svc.hostname}"
+  - name: targetPort
+    type: INT32
+    user_override: false
+    secret: false
+    binding_hints: [ "5432" ]
+  - name: dbName
+    type: STRING
+    mandatory: true
+    user_override: false
+    secret: false
+    binding_hints:
+      - "${*function(selectSchemas, target)}"
+  - name: username
+    type: STRING
+    mandatory: true
+    user_override: false
+    secret: true
+    binding_hints:
+      - "${passwordManager(target, dbName).username}"
+  - name: password
+    type: STRING
+    mandatory: true
+    user_override: false
+    secret: true
+    binding_hints:
+      - "${passwordManager(target, dbName).password}"
+script_type: 'CONTAINER_SCRIPT_V1'
+container_script_v1:
+  requirement:
+    $ref: '#/components/schemas/HomeboxFunctionScriptV1Requirement'
+  container:
+    image: 'postgresql'
+    label: '19'
+    entry_point: OVERRIDE
+    map_target_app_storage: false
+  envar_mappings:
+    targetHost: targetHost
+    targetPort: targetPort
+    dbName: dbName
+    username: username
+    password: password
+  capture_result:
+    unix: RESULT
+  script_runtime: 'bash'
+  script: |-
+    echo "${targetHost}:${targetPort}:${dbName}:${username}:${password}" > ~/.pgpass
+    psql "postgresql://${username}@${targetHost}:${targetPort}/${dbName}?sslmode=disable" -w -c 'VACUUM'
+    RESULT=$?
+--- # HomeboxTask
+name: 'postgres-18-auto-vacuum'
+description:
+  content: |-
+    Optimize PostgreSQL data files to speed up processing.
+guid: '335a75c0-c71f-4611-b93a-44c59cd1dc65'
+job: 'b9b6f563-6af2-407b-84ba-29cde364ea44'
+schedule:
+  fixed:
+    quantity: 1
+    units: WEEKS
+--- # HomeboxFunction
+name: 'postgres-18-vacuum-full'
+guid: '84873d83-46aa-4215-9a30-f92a3c7f7061'
+version: "1"
+distributor: "finderdirect"
+return_type: NONE
+target_type: APP_FUNCTION
+target_selector:
+  app: '316a940f-e7fa-44c5-af11-cd7665a7df6b' # TODO just for testing
+script_type: BUILT_IN
+--- # HomeboxJob
+guid: 710f13aa-b166-402a-afa5-5b6ef217e020
+name: 'postgres-18-auto-vacuum-full'
+description:
+  content: |-
+    Optimize PostgreSQL data files to speed up processing.
+spec:
+  function: '84873d83-46aa-4215-9a30-f92a3c7f7061'
+  scope: '6d180cab-35f3-4202-a3fa-fd0c0a57ce40'
+  target_type: 'APP_FUNCTION'
+  target_selector:
+    - family: '1d26d19e-f4ec-4f15-8f46-f4b1f1f4c35f' # Postgres18
+--- # HomeboxTask
+name: 'postgres-18-auto-vacuum-full'
+description:
+  content: |-
+    Optimize PostgreSQL data files to speed up processing.
+guid: '6b215521-c7d1-4be5-9b9f-2c54ecf7e850'
+job: '710f13aa-b166-402a-afa5-5b6ef217e020'
+schedule:
+  fixed:
+    quantity: 1
+    units: YEARS

@@ -1,0 +1,108 @@
+--- # HomeboxFeature
+guid: 8f1e8045-e8b0-42c1-ac08-f04455782364
+name: Webtop
+version: Rolling Latest
+description:
+  content: |-
+    **Advanced Operators Only** This app has the ability to cause great harm to your Homebox if used poorly. Please only
+    install this app if you're an experienced computer administrator. 
+    
+    Webtop is a web-enabled Linux desktop environment from your browser.
+    
+    **When you restart this app, any changes you made to your linux environment will be removed unless they are mapped
+    to a storage location. Expect data loss and consider this software to be VERY early access.**
+    
+    This base variant uses the **latest** image tag, and is *XFCE Alpine*. Please use one of the variants if you wish to
+    use a different desktop environment.
+    
+    **It is highly recommended to have hardware acceleration enabled for this software (which is currently unsupported).
+    Use with this large grain of salt!**
+--- # HomeboxApp
+guid: 8edfe811-f574-4ff1-b720-c9923fe1d4e0
+name: Webtop
+version: Rolling Latest
+description:
+  content: |-
+    **Advanced Operators Only** This app has the ability to cause great harm to your Homebox if used poorly. Please only
+    install this app if you're an experienced computer administrator. 
+    
+    Webtop is a web-enabled Linux desktop environment from your browser.
+    
+    **When you restart this app, any changes you made to your linux environment will be removed unless they are mapped
+    to a storage location. Expect data loss and consider this software to be VERY early access.**
+    
+    This base variant uses the **latest** image tag, and is *XFCE Alpine*. Please use one of the variants if you wish to
+    use a different desktop environment.
+    
+    **It is highly recommended to have hardware acceleration enabled for this software (which is currently unsupported).
+    Use with this large grain of salt!**
+spec:
+  name: lscr.io/linuxserver/webtop
+  label: latest
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: SYS_BLACK
+  custom:
+    writable_temp: true
+    writable_root: true
+  network_ports:
+    - id: 0
+      name: "Web Port"
+      description:
+        content: |-
+          This is the communication port used to interact with this app using a web browser.
+      port_number: 3000
+      protocol: "HTTP"
+      mandatory: false
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "SUBNET"
+      hostname_suggestions:
+        - "webtop"
+        - "webtop-{instanceId}"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Permanent Storage Locations. If you want to store data that will carry over between sessions, they will need
+          to be added to this list. Note, permanent storage locations will take over the directories they replace, and
+          currently there is no mechanism to make a copy of these directories.
+      mandatory: false
+      user_override: true
+      symbolic_name: data
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: OPTIONAL
+  environment_variables:
+    - id: 0
+      key: PUID
+      value: 0
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 1
+      key: PGID
+      value: 0
+      mandatory: true
+      user_override: false
+      secret: false
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox app is only supported on AMD X64 or ARM 64 based hardware systems

@@ -1,0 +1,14 @@
+guid: 47855b43-e70c-4a68-8352-2c08a6116083
+name: Finderdirect BASE
+imports:
+  - base-repo.yaml
+sub:
+  - db
+  - dev
+  - journey
+  - media
+  - mgmt
+  - productive
+  - support
+  - sys
+cache_key: null

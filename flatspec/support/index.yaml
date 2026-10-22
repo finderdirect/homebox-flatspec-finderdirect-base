@@ -1,0 +1,8 @@
+imports:
+  - cloudflared.yaml
+  - maxio.yaml
+  - maxio-exclusive.yaml
+  - qbittorrent.yaml
+  - redis-8.8.0.yaml
+sub: [ ]
+cache_key: null

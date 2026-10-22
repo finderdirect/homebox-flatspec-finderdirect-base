@@ -1,0 +1,73 @@
+--- # HomeboxFeature
+guid: e7507b51-da78-4e81-b63d-93a5c5b1f915
+name: Homebox MySQL 9.x Utilities
+version: 1
+description:
+  content: |-
+    Tools needed to automatically configure MySQL
+--- # HomeboxFunction
+guid: 76d9aad9-11c4-4d14-9e1a-d2a9113dbad3
+name: "mysql-9-add-appinstance-schema-and-user"
+version: "1"
+distributor: "finderdirect"
+selector:
+  families: "e0daee4b-55d4-4af8-b88e-4d62c0be6f51" # MySQL9
+return_type: NONE
+params:
+  - name: SCHEMA
+    type: STRING
+    mandatory: true
+    user_override: false
+    secret: false
+    binding_hints:
+      - '{app_instance.global_id}'
+script_type: CONTAINER_SCRIPT_V1
+script_v1:
+  # Determine if the source / targets are compatible, which should be sorted
+  requirements:
+    target:
+      rel:
+        name: mysql
+        version: 9*
+
+  # What container to run
+  container:
+    IMAGE: ${target.image}
+    LABEL: ${target.label}
+    ENTRYPOINT: OVERRIDE
+    MAP_TARGET_STORAGE: false
+
+  # Inputs to pass into the environment
+  source_inputs:
+    - name: SCHEMA
+      value: ${instance.global_id}
+    - name: USER_PASSWORD
+      value: ${passwordvault.appInstance(targetDatabase, ${SCHEMA}).password}
+
+  target_inputs:
+    - name: ROOT_PASSWORD
+      value: ${passwordvault.appInstance(targetDatabase, "root").password}
+
+  capture_result:
+    unix_env: OK
+
+  script_runtime: bash
+  script: |-
+    #!/bin/bash
+    
+    if [ "$SCHEMA" = "root" ]; then
+       echo "schema cannot create root user"
+       export OK=0
+    fi
+    
+    echo -e " \
+       CREATE DATABASE IF NOT EXISTS $SCHEMA \
+    
+       \
+    " | mysql --user=root --password=$ROOT_PASSWORD
+    
+    if [ "$?" = "0" ] then
+      export OK=1
+    else 
+      export OK=0
+    fi

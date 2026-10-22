@@ -1,0 +1,107 @@
+--- # HomeboxFeature
+guid: 127b9987-6f8f-4cd6-8b39-1121e87699e2
+name: MariaDB
+version: 10-ubi
+description:
+  content: |-
+    A standalone database which is used by other apps to store important app data.
+    
+    This apps is a *generally* compatible fork of MySQL but released under more permissive terms to avoid legal
+    complications with MySQL and Oracle.
+--- # HomeboxApp
+guid: 0fb167a4-707b-44cf-931d-fdb64db45810
+name: MariaDB
+version: 10-ubi
+description:
+  content: |-
+    A standalone database which is used by other apps to store important app data.
+    
+    This apps is a *generally* compatible fork of MySQL but released under more permissive terms to avoid legal
+    complications with MySQL and Oracle.
+families:
+  - "5898a942-e61b-4549-a89d-723af83454f6" # MySQL
+spec:
+  name: mariadb
+  label: 10-ubi
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+    daemon_type: STATEFUL
+  network_ports:
+    - id: 0
+      name: "SQL Communications (Not Encrypted)"
+      description:
+        content: |-
+          This is the communication port used to make SQL requests. You don't need to add this port to a network if you
+          only plan to use Homebox apps with it. This is likely only beneficial if you're planning on using MariaDB for
+          software development.
+      port_number: 3306
+      protocol: "MYSQL"
+      mandatory: false
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "SUBNET"
+      hostname_suggestions:
+        - "mariadb"
+        - "mariadb-{instanceId}"
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          This is the default super-user for the database. This is traditionally called the 'root' user, as this is the
+          default name for this account.
+          
+          **No application should ever have direct access to this account unless you're using a database maintenance
+          tool. Exercise caution when using this anywhere.**
+      mandatory: true
+      user_override: false
+      key: MYSQL_ROOT_USERNAME
+      cvalue: "SetAppInstanceSecret(appInstanceId, 'sa_user', 'root')"
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          This is the default password for the 'root' database user, which can manage all app data stored in this
+          MariaDB database server.
+          
+          **No application should ever have direct access to this account unless you're using a database maintenance
+          tool. Exercise caution when using this anywhere.**
+      mandatory: true
+      key: MARIADB_ROOT_PASSWORD
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'sa_password', '{"style":"AL_ALNUM_LOWER", "length":20}')
+      secret: true
+      user_override: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location MariaDB will store its data files
+      mandatory: true
+      user_override: false
+      symbolic_name: data
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/var/lib/mysql'
+      backup: ALWAYS
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems

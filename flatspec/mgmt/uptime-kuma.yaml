@@ -1,0 +1,119 @@
+--- # HomeboxFeature
+guid: 4ef1c203-3c9b-4bf2-bad1-d7f56e6d4bb3
+name: Uptime Kuma
+version: Latest
+description:
+  content: |-
+    This app keeps track of your running apps, services, and supporting network infrastructure so that you can be
+    alerted when your services are misbehaving.
+--- # HomeboxApp
+guid: bda422ce-41de-497a-a948-c5b326012647
+name: Uptime Kuma
+version: Latest
+description:
+  content: |-
+    This app keeps track of your running apps, services, and supporting network infrastructure so that you can be
+    alerted when your services are misbehaving.
+spec:
+  name: louislam/uptime-kuma
+  label: nightly2-rootless
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  functions:
+    - id: 0
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: "Set('selected_mysql', SelectRdbmsByAppInstanceId(dep[0].appInstanceId, appInstanceId, 0))"
+  network_ports:
+    - id: 0
+      name: "Web Page"
+      description:
+        content: |-
+          This is the web site that we can use to interact
+      port_number: 3001
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      remappable: false
+      supported_network_types:
+        - "SUBNET"
+        - "INTERNET"
+      hostname_suggestions:
+        - "uptime"
+        - "uptime-{instanceId}"
+  environment_variables:
+    - id: 0
+      key: UPTIME_KUMA_DB_TYPE
+      value: mariadb
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 1
+      key: UPTIME_KUMA_DB_HOSTNAME
+      cvalue: selected_mysql.hostname
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 2
+      key: UPTIME_KUMA_DB_PORT
+      cvalue: selected_mysql.port
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 3
+      key: UPTIME_KUMA_DB_NAME
+      cvalue: selected_mysql.schema
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 4
+      key: UPTIME_KUMA_DB_USERNAME
+      cvalue: selected_mysql.userName
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 5
+      key: UPTIME_KUMA_DB_PASSWORD
+      cvalue: selected_mysql.password
+      mandatory: true
+      user_override: false
+      secret: true
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Application metadata is stored here
+      mandatory: true
+      user_override: false
+      symbolic_name: appdata
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/appdata' ]
+      read_only: false
+      container_path_mapping: '/app/data'
+      backup: ALWAYS
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems
+  dependencies:
+    - id: 0
+      family: 5898a942-e61b-4549-a89d-723af83454f6 # MySQL
+      mandatory: true
+      user_override: true
+      description:
+        content: |-
+          MySQL is used to store database files.

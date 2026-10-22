@@ -1,0 +1,336 @@
+--- # HomeboxFeature
+guid: a728727d-ea3d-4769-ad16-03074e5bc36f
+name: Immich
+version: Rolling Latest
+description:
+  content: |-
+    A photo management, storage, and sharing platform for hosting your own photos and videos for families, friends, or the
+    world. This is an ideal platform to keep your photos safe as a replacement for Google Photos or Apple's iCloud Photos.
+    
+    This release may get version updates automatically applied once tested as upgrade compatible.
+--- # HomeboxApp
+guid: 4a9cc997-5900-445f-954a-0bc0cfa10359
+name: Immich
+version: Rolling Latest
+description:
+  content: |-
+    A photo management, storage, and sharing platform for hosting your own photos and videos for families, friends, or the
+    world. This is an ideal platform to keep your photos safe as a replacement for Google Photos or Apple's iCloud Photos.
+    
+    This release may get version updates automatically applied once tested as upgrade compatible.
+spec:
+  name: ghcr.io/immich-app/immich-server
+  label: v3.1.0
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  functions:
+    - id: 0
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: "Set('selected_postgres', SelectRdbmsByAppInstanceId(dep[0].appInstanceId, appInstanceId, 0))"
+    - id: 1
+      phases: [ BEFORE_CONFIGURE ]
+      mandatory: true
+      cvalue: "BreakIfNotNull(VchordEnabled, null); EnablePostgresExtension(dep[0].appInstanceId, appInstanceId, 'vchord'); Set('VchordEnabled', '1')"
+    - id: 2
+      phases: [ BEFORE_CONFIGURE ]
+      mandatory: true
+      cvalue: "BreakIfNotNull(EarthDistanceEnabled, null); EnablePostgresExtension(dep[0].appInstanceId, appInstanceId, 'earthdistance'); Set('EarthDistanceEnabled', '1')"
+  network_ports:
+    - id: 0
+      name: "Primary Communications"
+      description:
+        content: |-
+          This is the communication port used to communicate with Immich from web browsers, and through apps. This will
+          need to be provided from an internet address if you plan to use Immich outside of your private network.
+      port_number: 2283
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "immich"
+        - "immich-{instanceId}"
+        - "photos"
+        - "photos-{instanceId}"
+        - "myphotos"
+        - "myphotos-{instanceId}"
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          System Files for Immich
+      mandatory: true
+      user_override: false
+      key: UPLOAD_LOCATION
+      value: "/data"
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          Timezone - Determines which time zone you prefer to be seen in the app
+      key: TZ
+      mandatory: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default',Env('TZ'));TimezoneMap()"
+    - id: 2
+      description:
+        content: |-
+          Determines which computer hard disk drive type our database is using. If you don't know, the default value is fine.
+      key: DB_STORAGE_TYPE
+      mandatory: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default','HDD');Map('HDD', 'Spinning Hard Disk', 'SSD', 'Fast Random Access Drive')"
+    - id: 3
+      description:
+        content: |-
+          Immich can get stuck booting if it was shutdown poorly. This check ignores checking your Immich for bad data.
+      key: IMMICH_IGNORE_MOUNT_CHECK_ERRORS
+      mandatory: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default','true');Map('true', 'Ignore Errors', 'false', 'Fail if errors found')"
+    - id: 4
+      key: DB_HOSTNAME
+      description:
+        content: |-
+          The PostgreSQL database hostname (Used to store permanent Image data)
+      cvalue: "selected_postgres.hostname"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 5
+      description:
+        content: |-
+          The PostgreSQL database name
+      key: DB_DATABASE_NAME
+      cvalue: "selected_postgres.schema"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 6
+      description:
+        content: |-
+          The PostgreSQL database user name Immich will use to manage its data
+      key: DB_USERNAME
+      cvalue: "selected_postgres.userName"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 7
+      description:
+        content: |-
+          The PostgreSQL database user password Immich will use to manage its data
+      key: DB_PASSWORD
+      cvalue: "selected_postgres.password"
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 8
+      description:
+        content: |-
+          Redis hostname (Used to store temporary data)
+      key: REDIS_HOSTNAME
+      cvalue: "AppInternalServiceHostname(dep[1].appInstanceId)"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 9
+      description:
+        content: |-
+          Redis port number
+      key: REDIS_PORT
+      cvalue: "AppInternalServicePort(dep[1].appInstanceId, 0)"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 10
+      description:
+        content: |-
+          Redis internal database number (valid: 0-15). This number doesn't matter too much, but if you're using the
+          selected Redis for multiple programs, its best to assign each app a different DB index number.
+      key: REDIS_DBINDEX
+      mandatory: true
+      user_override: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default','0');EqualPairMap(StringList(RangeList(0, 16)))"
+    - id: 11
+      description:
+        content: |-
+          The database port number for PostgreSQL
+      key: DB_PORT
+      cvalue: "AppInternalServicePort(dep[0].appInstanceId, 0)"
+      mandatory: true
+      user_override: false
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location that Immich stores its configuration and temporary files. This location can get large if your photo/video
+          collection is large. A photo collection of over 10,000 photos could store 10's of Gigabytes of data.
+      mandatory: true
+      user_override: false
+      symbolic_name: data
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: ALWAYS
+    - id: 1
+      description:
+        content: |-
+          This is the storage location you store your Photos & Videos Media. Once you log into Immich and begin setting
+          up your media libraries, you'll need to include these directories into your media library. They are likely
+          labelled /media, /media0, etc..
+      mandatory: true
+      user_override: true
+      symbolic_name: media_files
+      multi: true
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ "[label='photos',label='media',label='videos']" ]
+      read_only: false
+      container_path_mapping: '/media{multiRef}'
+      backup: OPTIONAL
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox release supports AMD64 and ARM64
+  dependencies:
+    - id: 0
+      name: PostgreSQL
+      version: vchord-18-1-1
+      alt: "[{version:vchord-18*},{version:18*}]"
+      mandatory: true
+      user_override: true
+      description:
+        content: |-
+          Immich needs a PostgreSQL database to store your settings and photo metadata. It needs specific PostgreSQL
+          extensions for machine learning features, like facial recognition, or contextual search. If you don't need these
+          features, any PostgreSQL database could be substituted here.
+    - id: 1
+      name: Redis
+      mandatory: true
+      user_override: true
+    - id: 2
+      repository_guid: ""
+      name: "Immich (Machine Learning)"
+      version: Rolling Latest
+      release: "fd0"
+      alt: ""
+      mandatory: false
+      user_override: true
+--- # HomeboxApp
+guid: 78237e6e-2c00-4ed4-b63d-9fb04609755c
+name: Immich (Machine Learning)
+version: Rolling Latest
+description:
+  content: |-
+    Accelerated machine learning support service for Immich in order to support Immich machine learning features.
+    
+    This release version is kept in sync with Immich Rolling Latest.
+spec:
+  name: ghcr.io/immich-app/immich-machine-learning
+  label: v3.1.0
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+  network_ports:
+    - id: 0
+      name: "Primary Communications"
+      description:
+        content: |-
+          This is the communication port used to communicate with Immich. You will have to add this machine learning
+          host to immich directly in settings / Machine Learning Settings.
+      port_number: 3003
+      protocol: "HTTP"
+      mandatory: false
+      multi: false
+  environment_variables:
+    - id: 0
+      mandatory: true
+      user_override: false
+      key: MACHINE_LEARNING_CACHE_FOLDER
+      value: "/cache"
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location that Immich stores its configuration and temporary files. This location can get large if your photo/video
+          collection is large. A photo collection of over 10,000 photos could store 10's of Gigabytes of data.
+      mandatory: true
+      user_override: false
+      symbolic_name: cache
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/cache' ]
+      read_only: false
+      container_path_mapping: '/cache'
+      backup: NEVER
+    - id: 1
+      description:
+        content: |-
+          Temporary files for machine learning
+      mandatory: true
+      user_override: false
+      symbolic_name: dotconfig
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/dotconfig' ]
+      read_only: false
+      container_path_mapping: '/.config'
+      backup: NEVER
+    - id: 2
+      description:
+        content: |-
+          Temporary files for machine learning caches
+      mandatory: true
+      user_override: false
+      symbolic_name: dotcache
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/dotcache' ]
+      read_only: false
+      container_path_mapping: '/.cache'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox release supports AMD64 and ARM64

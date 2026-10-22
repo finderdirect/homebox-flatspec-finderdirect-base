@@ -1,0 +1,114 @@
+--- # HomeboxFeature
+guid: b041643b-caab-4b81-b337-cdc97815e043
+name: MySQL
+version: 9.7.0
+description:
+  content: |-
+    A standalone database which is used by other apps to store important app data.
+--- # HomeboxApp
+guid: 052d5b1c-b70a-4f12-b974-ddd9b1812090
+name: MySQL
+version: 9.7.0
+description:
+  content: |-
+    A standalone database which is used by other apps to store important app data.
+families:
+  - "5898a942-e61b-4549-a89d-723af83454f6" # MySQL
+  - "e0daee4b-55d4-4af8-b88e-4d62c0be6f51" # MySQL9
+spec:
+  name: mysql
+  label: 9.7.0
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+    daemon_type: STATEFUL
+  network_ports:
+    - id: 0
+      name: "SQL Communications (Not Encrypted)"
+      description:
+        content: |-
+          This is the communication port used to make SQL requests. You don't need to add this port to a network if you only
+          plan to use Homebox apps with it. This is likely only beneficial if you're planning on using MySQL for
+          software development.
+      port_number: 3306
+      protocol: "MYSQL"
+      mandatory: false
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "SUBNET"
+      hostname_suggestions:
+        - "mysql"
+        - "mysql-{instanceId}"
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          This is the default super-user for the database. This is traditionally called the 'root' user, as this is the
+          default name for this account.
+          
+          **No application should have direct access to this account.**
+      mandatory: true
+      user_override: false
+      key: MYSQL_ROOT_USERNAME
+      cvalue: "SetAppInstanceSecret(appInstanceId, 'sa_user', 'root')"
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          This is the default password for the 'root' database user, which can manage all app data stored in this MySQL
+          database server.
+          
+          **No application should have direct access to this account. Do not copy/paste this password!**
+      mandatory: true
+      key: MYSQL_ROOT_PASSWORD
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'sa_password', '{"style":"AL_ALNUM_LOWER", "length":20}')
+      secret: true
+      user_override: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location MySQL will store its system files
+      mandatory: true
+      user_override: false
+      symbolic_name: mysql_data
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/var/lib/mysql'
+      backup: ALWAYS
+    - id: 1
+      description:
+        content: |-
+          Location MySQL will store its system files
+      mandatory: true
+      user_override: false
+      symbolic_name: run
+      multi: false
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/run' ]
+      read_only: false
+      container_path_mapping: '/var/run/mysqld'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems

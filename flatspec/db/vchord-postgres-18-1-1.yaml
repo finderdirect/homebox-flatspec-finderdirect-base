@@ -1,0 +1,123 @@
+--- # HomeboxFeature
+guid: 2f176513-0bb9-4ff8-bf1f-75da5f5b3b71
+name: PostgreSQL
+version: vchord-18-1-1
+description:
+  content: |-
+    A standalone database which is used by other apps to store important app data. This postgres release contains the
+    vchord vector extensions built-in to the release, which is used by some machine learning / AI workloads.
+--- # HomeboxApp
+guid: 316a940f-e7fa-44c5-af11-cd7665a7df6b
+name: PostgreSQL
+version: vchord-18-1-1
+description:
+  content: |-
+    A standalone database which is used by other apps to store important app data. This postgres release contains the
+    vchord vector extensions built-in to the release, which is used by some machine learning / AI workloads
+families:
+  - "f10572c3-5b44-4b96-959e-baa5f9c847fd" # PostgreSQL
+  - "1d26d19e-f4ec-4f15-8f46-f4b1f1f4c35f"# PostgreSQL-18
+spec:
+  name: ghcr.io/tensorchord/vchord-postgres
+  label: pg18-v1.1.0
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+    daemon_type: STATEFUL
+  network_ports:
+    - id: 0
+      name: "SQL Communications (Not Encrypted)"
+      description:
+        content: |-
+          This is the communication port used to make SQL requests. You don't need to add this port to a network if you only
+          plan to use Homebox apps with it. This is likely only beneficial if you're planning on using PostgreSQL for
+          software development.
+      port_number: 5432
+      protocol: "POSTGRES"
+      mandatory: false
+      multi: false
+      supported_network_types:
+        - "SUBNET"
+      hostname_suggestions:
+        - "postgres"
+        - "postgres-{instanceId}"
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          This is the primary database that is configured for postgres. It will likely not be used by any apps directly, but
+          will facilitate the creation of the "primary" maintenance user who will be able to see all other app's databases
+      mandatory: true
+      user_override: false
+      key: POSTGRES_USER
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'sa_user', '{"style":"DENSITY_PASSWORD", "density_format":"MMMMMMMMMM"}')
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          This is the primary database that is configured for postgres. It will likely not be used by any apps directly, but
+          will facilitate the creation of the "primary" maintenance user who will be able to see all other app's databases
+      mandatory: true
+      user_override: false
+      key: POSTGRES_PASSWORD
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'sa_password', '{"style":"AL_ALNUM_LOWER", "length":20}')
+      secret: true
+    - id: 2
+      description:
+        content: |-
+          This is the primary database that is configured for postgres. It will likely not be used by any apps directly, but
+          will facilitate the creation of the "primary" maintenance user who will be able to see all other app's databases
+      mandatory: true
+      user_override: false
+      key: POSTGRES_DB
+      cvalue: env[0]
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Data files used to store the contents of all the database files. This should be stored in a file location that
+          normal users shouldn't be able to access.
+      mandatory: true
+      user_override: false
+      symbolic_name: postgres_data
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/var/lib/postgresql'
+      backup: ALWAYS
+    - id: 1
+      description:
+        content: |-
+          Misc Data for postgres to work correctly on read-only file-systems
+      mandatory: true
+      user_override: false
+      symbolic_name: postgres_run
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/run' ]
+      read_only: false
+      container_path_mapping: '/var/run/postgresql'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          PostgreSQL is only supported on AMD X64 or ARM 64 based hardware systems

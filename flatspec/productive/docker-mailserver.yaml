@@ -1,0 +1,556 @@
+--- # HomeboxFeature
+guid: 413b1bdb-aa3b-4ab2-8845-e99ed3c24acc
+name: Docker Mailserver
+version: Rolling Latest
+description:
+  content: |-
+    A set of services designed to give you complete control of your email for a given domain(s). All features supplied
+    here are open source and self-hosted. Email is complicated to do right when you're starting your own. Many mail
+    servers will normally look at a home user's network address and immediately flag you as spam, and for those that
+    don't, they will require special DNS rules applied before they consider your email as non-spam. Having some level of
+    experience with E-mail will make this entire process much easier.
+    
+    This Homebox release can make the initial setup as straightforward as possible, but there may be a bunch of steps
+    you'll need to do afterwards in order to have a fully functional email setup.
+--- # HomeboxApp
+guid: c24d103b-e1b6-41de-9246-64a736caee23
+name: Docker Mailserver
+version: Rolling Latest
+description:
+  content: |-
+    A set of services designed to give you complete control of your email for a given domain(s). All features supplied
+    here are open source and self-hosted. Email is complicated to do right when you're starting your own. Many mail
+    servers will normally look at a home user's network address and immediately flag you as spam, and for those that
+    don't, they will require special DNS rules applied before they consider your email as non-spam. Having some level of
+    experience with E-mail will make this entire process much easier.
+    
+    This Homebox release can make the initial setup as straightforward as possible, but there may be a bunch of steps
+    you'll need to do afterwards in order to have a fully functional email setup.
+spec:
+  name: mailserver/docker-mailserver
+  label: 16.0.1
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+    # https://docker-mailserver.github.io/docker-mailserver/latest/config/advanced/kubernetes/#deployment
+    override_security_context:
+      allowPrivilegeEscalation: true
+      readOnlyRootFilesystem: false
+      runAsUser: 0
+      runAsGroup: 0
+      runAsNonRoot: false
+      privileged: false
+      capabilities:
+        add:
+          # file permission capabilities
+          - CHOWN
+          - FOWNER
+          - MKNOD
+          - SETGID
+          - SETUID
+          - DAC_OVERRIDE
+          # network capabilities
+          # - NET_ADMIN  # needed for F2B
+          # - NET_RAW    # needed for F2B
+          - NET_BIND_SERVICE
+          # miscellaneous  capabilities
+          - SYS_CHROOT
+          - KILL
+        drop: [ ALL ]
+      seccompProfile:
+        type: RuntimeDefault
+  custom:
+    # Postfix, etc. uses /tmp for various tasks
+    writable_temp: true
+    # We need to disable ISTIO sidecars so that we can preserve the IP addresses of inbound TCP connections
+    # (for anti-spam protections).
+    disable_internal_routing: true
+    # Make sure restarts don't corrupt ClamAV
+    daemon_type: STATEFUL
+  network_ports:
+    # No webmail in docker-mailserver, so we'll need to use roundcube or the like separately for web IMAP integration
+    #    - id: 0
+    #      name: "Webmail"
+    - id: 1
+      name: "Email Submissions (SMTP) Secure / Insecure"
+      description:
+        content: |-
+          This the communications channel that email servers talk to each other with. It must be available on the
+          internet if you plan on accepting email from anyone on the planet. Only use a private network if you only plan
+          to use this email server for private (home/company local) correspondence.
+          
+          **Note**, if you have problems connecting to this port due to your ISP blocking this inbound port, you may
+          change the default port assignment to **2525**
+      port_number: 587
+      protocol: "TCP"
+      mandatory: false
+      multi: true
+      port_exclusive: true
+      supported_network_types:
+        - "INTERNET_DIRECT"
+        - "SUBNET_DIRECT"
+      hostname_suggestions:
+        - "smtp"
+    - id: 2
+      name: "Email Relay (SMTP)"
+      description:
+        content: |-
+          This is the communications port that probably *doesn't* need to be used for simple email setups. it is
+          recommended to not activate it unless you are really planning to route between multiple email services within
+          your control.
+      port_number: 25
+      protocol: "TCP"
+      mandatory: false
+      multi: true
+      port_exclusive: true
+      supported_network_types:
+        - "INTERNET_DIRECT"
+        - "SUBNET_DIRECT"
+      hostname_suggestions:
+        - "smtp"
+    - id: 3
+      name: "Email Mailbox (IMAP)"
+      description:
+        content: |-
+          This the communications channel that email servers talk to each other with *securely*. It must be available on
+          the internet if you plan on accepting email from anyone on the planet. Only use a private network if you only
+          plan to use this email server for private (home/company local) correspondence.
+      port_number: 143
+      protocol: "TCP"
+      mandatory: false
+      multi: true
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "imap"
+    - id: 4
+      name: "Email Mailbox Secure (IMAP)"
+      description:
+        content: |-
+          This the communications channel that email servers talk to each other with *securely*. It must be available on
+          the internet if you plan on accepting email from anyone on the planet. Only use a private network if you only
+          plan to use this email server for private (home/company local) correspondence.
+      port_number: 993
+      protocol: "TCP"
+      mandatory: false
+      multi: true
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "imap"
+    - id: 5
+      name: "Email Mailbox Secure (POP3)"
+      description:
+        content: |-
+          This the communications channel that email servers talk to each other with *securely*. It must be available on
+          the internet if you plan on accepting email from anyone on the planet. Only use a private network if you only
+          plan to use this email server for private (home/company local) correspondence.
+      port_number: 995
+      protocol: "TCP"
+      mandatory: false
+      multi: true
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "pop3"
+    - id: 6
+      name: "Email Mailbox (POP3)"
+      description:
+        content: |-
+          This the communications channel that email servers talk to each other with *securely*. It must be available on
+          the internet if you plan on accepting email from anyone on the planet. Only use a private network if you only
+          plan to use this email server for private (home/company local) correspondence.
+      port_number: 110
+      protocol: "TCP"
+      mandatory: false
+      multi: true
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "pop3"
+    - id: 7
+      name: "Email Relay (SMTP) TLS"
+      description:
+        content: |-
+          This communication channel is used when the incoming SMTP submission is being sent over TLS communications
+          from the beginning without getting upgraded through STARTTLS.
+      port_number: 465
+      protocol: "TCP"
+      mandatory: false
+      multi: true
+      port_exclusive: true
+      supported_network_types:
+        - "INTERNET_DIRECT"
+        - "SUBNET_DIRECT"
+      hostname_suggestions:
+        - "smtp"
+  functions:
+    - id: 0
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: |-
+        SetAppInstanceSharedSecret(appInstanceId, 'domain_dns_spf', 'TODO')
+    - id: 1
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: |-
+        SetAppInstanceSharedSecret(appInstanceId, 'domain_dns_dmarc', 'TODO')
+    - id: 2
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: |-
+        SetAppInstanceSharedSecret(appInstanceId, 'domain_dns_mx_list', 'TODO')
+    - id: 3
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: |-
+        SetAppInstanceSharedSecret(appInstanceId, 'domain_dns_dkim', 'TODO')
+    - id: 4
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: false
+      # We always want to make sure certificate_secret_name is only set when a valid domain is selected
+      cvalue: |-
+        Unset('certificate_secret_name');
+        Set('certificate_secret_name', CreateAppInstanceCustomCertificate(appInstanceId, NullFault(env[1]), 0, Concat("
+        duration: '2160h'
+        renewBefore: '360h'
+        isCA: 'false'
+        privateKey:
+          algorithm: RSA
+          encoding: PKCS1
+          size: 2048
+        usages: [ 'email protection', 'server auth' ]
+        dnsNames: [",env[1],"]
+        "))
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          This is the domain name that your email will be associated with. Eg. john.doe@changethis.com has an email domain
+          of changethis.com.
+      key: EMAIL_DOMAIN
+      selection_type: "PICKLIST"
+      selection_cvalue: "EqualPairMap(DomainZoneNames())"
+      mandatory: true
+      user_override: true
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          This is the domain name you're planning to host email for. All domains added in network ports are assumed to
+          be using this same domain. **Make sure they match!**
+      key: EMAIL_HOSTING_DOMAIN
+      cvalue: Concat('mail.',env[0])
+      mandatory: true
+      user_override: true
+      secret: false
+    - id: 2
+      description:
+        content: |-
+          The hostname as configured
+      mandatory: true
+      cvalue: "env[1]"
+      user_override: false
+      key: OVERRIDE_HOSTNAME
+      secret: false
+    - id: 3
+      key: DMS_VMAIL_UID
+      value: "9999"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 4
+      key: DMS_VMAIL_GID
+      value: "9999"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 5
+      key: POSTFIX_INET_PROTOCOLS
+      value: ipv4
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 6
+      description:
+        content: |-
+          Timezone - Determines which time zone you prefer to be seen in the app
+      key: TZ
+      mandatory: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default',Env('TZ'));TimezoneMap()"
+    - id: 7
+      key: ENABLE_AMAVIS
+      value: "0"
+      mandatory: true
+      user_override: false
+      secret: false
+#      selection_type: "PICKLIST"
+#      selection_cvalue: "Set('selection_default','1');Map('1', 'Enable antivirus / spam protection', '0', 'Disable antivirus / spam protection')"
+    - id: 8
+      key: ENABLE_DNSBL
+      mandatory: true
+      user_override: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default','1');Map('1', 'Block known-bad spammers', '0', 'Allow mail from known-bad spammers')"
+    - id: 9
+      key: MTA-STS
+      mandatory: true
+      user_override: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: |-
+        Set('selection_default','0');Map('1', "Send all traffic encrypted (Some traffic will never be deliverable if it can't be sent securely)", '0', 'Send all traffic encrypted when possible')
+    - id: 10
+      key: ENABLE_OPENDKIM
+#      value: "1"
+      mandatory: true
+      user_override: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: |-
+        Set('selection_default','1');Map('1', "Support Domain Keys (DKIM)", '0', "Don't use Domain Keys (DKIM)")
+    - id: 11
+      key: ENABLE_OPENDMARC
+      value: "0"
+      mandatory: true
+      user_override: false
+      secret: false
+    #      selection_type: "PICKLIST"
+    #      selection_cvalue: |-
+    #        Set('selection_default','1');Map('1', 'Support DMARC security verification', '0', "Don't DMARC security verification")
+    - id: 12
+      key: ENABLE_POLICYD_SPF
+      value: "0"
+      mandatory: true
+      user_override: false
+      secret: false
+    #      selection_type: "PICKLIST"
+    #      selection_cvalue: |-
+    #        Set('selection_default','1');Map('1', 'Use PolicyD SPF for spam flagging', '0', "Don't use PolicyD SPF")
+    - id: 13
+      key: ENABLE_RSPAMD
+      mandatory: true
+      user_override: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: |-
+        Set('selection_default',If(env[12], '1', '0', '1'));Map('1', 'Use RSpamD for spam flagging', '0', "Don't use RSpamD")
+    - id: 14
+      key: ENABLE_POP3
+      cvalue: "Nvl(If(Size(ports[5].instances), 0, If(Size(ports[6].instances), 0, '0', '1'), '1'), '0')"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 15
+      key: ENABLE_IMAP
+      cvalue: "Nvl(If(Size(ports[3].instances), 0, If(Size(ports[4].instances), 0, '0', '1'), '1'), '0')"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 16
+      key: ENABLE_CLAMAV
+      mandatory: true
+      user_override: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: |-
+        Set('selection_default','1');Map('1', "Use ClamAV Antivirus Services", '0', "Don't use ClamAV")
+    - id: 17
+      key: ENABLE_FAIL2BAN
+      value: '0' # For now, we'll try to go without
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 18
+      key: FAIL2BAN_BLOCKTYPE
+      value: "reject"
+      mandatory: true
+      user_override: false
+      secret: false
+      # TODO not needed because this is the default value, Homebox doesn't presently support blank-string envars that get explicitly set.
+    #    - id: 19
+    #      key: SMTP_ONLY
+    #      value: ""
+    #      mandatory: true
+    #      user_override: false
+    #      secret: false
+    - id: 20
+      key: SSL_TYPE
+      value: "letsencrypt"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 21
+      key: TLS_LEVEL
+      value: "modern"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 22
+      key: SPOOF_PROTECTION
+      mandatory: true
+      user_override: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: |-
+        Set('selection_default','0');Map('1', 'Allow users to forge their From: address', '0', "Don't allow forged From: addresses")
+    - id: 23
+      key: ENABLE_SRS
+      mandatory: true
+      user_override: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: |-
+        Set('selection_default',If(env[0], '1', '0', '1'));Map('1', 'Allow email forwarding', '0', "Don't allow email forwarding")
+    - id: 24
+      key: POSTFIX_MAILBOX_SIZE_LIMIT
+      value: "0"
+    # This will go away when we support configuration explicit validations
+    - id: 25
+      key: __VALIDATION_1
+      cvalue: certificate_secret_name
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 26
+      key: ENABLE_SPAMASSASSIN
+      value: "0"
+      mandatory: true
+      user_override: false
+      secret: false
+#      selection_type: "PICKLIST"
+#      selection_cvalue: |-
+#        Set('selection_default','0');Map('1', "Use Spam Assassin Services", '0', "Don't use Spam Assassin")
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          The location mail files are stored. Mail files are typically not read directly but instead sent to your email
+          reader or web mail through other apps that Docker Mailserver manages itself.
+      mandatory: true
+      user_override: true
+      symbolic_name: mail_messages
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/mail_messages' ]
+      read_only: false
+      container_path_mapping: '/var/mail'
+      backup: ALWAYS
+      tainted_locations:
+        - storage_type_restriction: CIFS
+          mandatory: false
+          description:
+            content: |-
+              Docker Mailserver sets file permissions based on the email user's UNIX credentials, which isn't preserved
+              when used with Windows Networking. TODO verify
+    - id: 1
+      description:
+        content: |-
+          The location that the mail servers create and look for files.
+      mandatory: true
+      user_override: false
+      symbolic_name: server_data
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/server_data' ]
+      read_only: false
+      container_path_mapping: '/tmp/docker-mailserver'
+      backup: ALWAYS
+    - id: 2
+      description:
+        content: |-
+          The location for server backup files.
+      mandatory: true
+      user_override: false
+      symbolic_name: server_backup
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/server_backup' ]
+      read_only: false
+      container_path_mapping: '/backup'
+      backup: ALWAYS
+    - id: 3
+      description:
+        content: |-
+          Files used to keep track if the mail server is running
+      mandatory: true
+      user_override: false
+      symbolic_name: mail_server_state
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/mail_server_state' ]
+      read_only: false
+      container_path_mapping: '/var/mail_state'
+      backup: NEVER
+    - id: 4
+      description:
+        content: |-
+          Server log files
+      mandatory: true
+      user_override: false
+      symbolic_name: mail_server_logs
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/mail_server_logs' ]
+      read_only: false
+      container_path_mapping: '/var/log/mail'
+      backup: NEVER
+    - id: 5
+      description:
+        content: |-
+          Secure internet communications using LetsEncrypt certificates
+      mandatory: false
+      user_override: false
+      symbolic_name: certificates
+      multi: false
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{certificate}/{NotEmptyFault(certificate_secret_name)}' ]
+      read_only: false
+      container_path_mapping: '/etc/letsencrypt/live/{NotEmptyFault(env[0])}'
+      backup: NEVER
+    - id: 6
+      description:
+        content: |-
+          ClamAV Virus Signatures
+      mandatory: false
+      user_override: false
+      symbolic_name: certificates
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/clamav_db' ]
+      read_only: false
+      container_path_mapping: '/var/lib/clamav'
+      custom:
+        uid: 200
+        gid: 200
+        chmod: 0664
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox release supports AMD64 and ARM64

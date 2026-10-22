@@ -1,0 +1,109 @@
+--- # HomeboxFeature
+guid: fc9e4f0e-4ea4-43ae-af5d-36a8092002cd
+name: Filebrowser
+version: Rolling Update
+description:
+  content: |-
+    A file browser that allows you to share files with authenticated users. This app uses its own user database, and
+    doesn't share users with Homebox.
+--- # HomeboxApp
+guid: c1be1e64-d77b-4b36-ae91-49dc1dfae0a7
+name: Filebrowser
+version: Rolling Update
+description:
+  content: |-
+    A file browser that allows you to share files with authenticated users. This app uses its own user database, and
+    doesn't share users with Homebox.
+spec:
+  name: filebrowser/filebrowser
+  label: v2.63.18
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  network_ports:
+    - id: 0
+      name: "Web Page"
+      description:
+        content: |-
+          This is the web site that we can use to interact with filebrowser
+      port_number: 80
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      remappable: false
+      supported_network_types:
+        - "SUBNET"
+      hostname_suggestions:
+        - "files"
+        - "files-{instanceId}"
+  environment_variables:
+    - id: 0
+      key: PUID
+      value: 9999
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 1
+      key: PGID
+      value: 9999
+      mandatory: true
+      user_override: false
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location where the database is stored
+      mandatory: true
+      user_override: false
+      symbolic_name: database
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/database' ]
+      read_only: false
+      container_path_mapping: '/database'
+      backup: ALWAYS
+    - id: 1
+      description:
+        content: |-
+          Location where config files are stored
+      mandatory: true
+      user_override: false
+      symbolic_name: config
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/config' ]
+      read_only: false
+      container_path_mapping: '/config'
+      backup: ALWAYS
+    - id: 2
+      description:
+        content: |-
+          The storage location filebrowser will have read/write access to share on your behalf.
+      mandatory: false
+      user_override: true
+      symbolic_name: files
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ ]
+      read_only: false
+      container_path_mapping: '/srv'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems

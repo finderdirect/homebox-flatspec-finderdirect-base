@@ -1,0 +1,241 @@
+--- # HomeboxFeature
+guid: 1812b4de-76bf-4689-bec3-81e03221bc57
+name: Koel
+version: Latest
+description:
+  content: |-
+    Koel is a music streaming app with a web interface, as well as optional support for mobile apps.
+    
+    There is no music included with Koel. You should have a personal library of music / audio tracks you wish to play
+    that Koel can use for streaming to you.
+    
+    Note: This release of Koel currently only supports PostgreSQL databases.
+--- # HomeboxApp
+guid: 9185cb67-0dec-4987-94ac-55659d01ed6b
+name: Koel
+version: Rolling Latest
+description:
+  content: |-
+    Koel is a music streaming app with a web interface, as well as optional support for mobile apps.
+    
+    There is no music included with Koel. You should have a personal library of music / audio tracks you wish to play
+    that Koel can use for streaming to you.
+    
+    Note: This release of Koel currently only supports PostgreSQL databases.
+spec:
+  name: phanan/koel
+  label: 9.15.0
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    # Currently necessary as we need to mount individual writable file to an image directory
+    # /var/www/html/... seek a workaround!
+    writable_root: true
+    custom_uid: 65534
+    custom_gid: 65534
+    command_override:
+      - /bin/sh
+      - '-xc'
+      - >
+        mkdir -p /var/www/html/storage/framework/sessions/;
+        mkdir -p /var/www/html/storage/framework/cache/;
+        mkdir -p /var/www/html/storage/framework/views/;
+        if [ ! -f "/envroot/.env" ]; then
+          touch /var/www/html/.env;
+          php artisan koel:init --no-assets;
+          cp /var/www/html/.env /envroot/.env
+        else
+          cp /envroot/.env /var/www/html/.env
+        fi;
+        apache2-foreground;
+  network_ports:
+    - id: 0
+      name: "Web Server Port"
+      description:
+        content: |-
+          This is the communication port used to communicate with Koel for web and mobile requests.
+      port_number: 80
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      supported_network_types:
+        - "SUBNET"
+        - "INTERNET"
+      hostname_suggestions:
+        - "koel"
+        - "koel-{instanceId}"
+        - "music"
+        - "music-{instanceId}"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Koel Search Indices
+      mandatory: true
+      user_override: false
+      symbolic_name: search_index
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/search-indexes' ]
+      read_only: false
+      container_path_mapping: '/var/www/html/storage/search-indexes'
+      backup: NEVER
+    - id: 1
+      description:
+        content: |-
+          Koel Cover-art cache
+      mandatory: true
+      user_override: false
+      symbolic_name: coverart
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/coverart' ]
+      read_only: false
+      container_path_mapping: '/var/www/html/public/img/storage'
+      backup: OPTIONAL
+    - id: 2
+      description:
+        content: |-
+          Koel Storage Data
+      mandatory: true
+      user_override: false
+      symbolic_name: storage
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/storage' ]
+      read_only: false
+      container_path_mapping: '/var/www/html/storage'
+      backup: ALWAYS
+    - id: 3
+      description:
+        content: |-
+          Koel Config Data
+      mandatory: true
+      user_override: false
+      symbolic_name: envroot
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/envroot' ]
+      read_only: false
+      container_path_mapping: '/envroot'
+      backup: ALWAYS
+    - id: 4
+      description:
+        content: |-
+          Path to your music files.
+      mandatory: true
+      user_override: true
+      symbolic_name: music
+      multi: true
+      size_approximation: GBS
+      system_auto: false
+      read_only: false
+      container_path_mapping: '/music{multiRef}'
+      backup: NEVER
+  functions:
+    - id: 0
+      phases: [ BEFORE_CONFIGURE ]
+      mandatory: true
+      cvalue: "Set('selected_postgres', SelectRdbmsByAppInstanceId(dep[0].appInstanceId, appInstanceId, 0))"
+  environment_variables:
+    - id: 0
+      key: "PUID"
+      value: "9999"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 1
+      key: "PGID"
+      value: "9999"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 2
+      description:
+        content: |-
+          Timezone - Determines which time zone you prefer to be seen in the app
+      key: TZ
+      mandatory: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default',Env('TZ'));TimezoneMap()"
+    - id: 3
+      key: FORCE_HTTPS
+      value: "true"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 4
+      key: DB_CONNECTION
+      value: "pgsql"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 5
+      key: DB_DATABASE
+      cvalue: "selected_postgres.schema"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 6
+      key: DB_HOST
+      cvalue: "selected_postgres.hostname"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 7
+      key: DB_PASSWORD
+      cvalue: "selected_postgres.password"
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 8
+      key: DB_USERNAME
+      cvalue: "selected_postgres.userName"
+      mandatory: true
+      user_override: false
+      secret: false
+    # Probably does nothing (it's not listed as a container envar), but if the DB container publishes off a non-standard
+    # port, the hope is that this variable would fix it in the future...
+    - id: 9
+      key: DB_PORT
+      cvalue: "selected_postgres.port"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 10
+      key: TRANSCODE_FLAC
+      mandatory: true
+      user_override: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default','true');Map('true', 'Transcode FLAC to AAC', 'false', 'Let browsers read FLAC files')"
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          Koel is only supported on AMD X64 or ARM 64 based hardware systems for this release.
+  dependencies:
+    - id: 0
+      family: "1d26d19e-f4ec-4f15-8f46-f4b1f1f4c35f" # PostgreSQL
+      mandatory: true
+      user_override: true
+      description:
+        content: |-
+          This Koel Homebox App needs a PostgreSQL database to store your notes and settings. Other releases may be
+          supported without needing PostgreSQL.

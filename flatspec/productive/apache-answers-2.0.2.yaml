@@ -1,0 +1,174 @@
+--- # HomeboxFeature
+guid: d53658f2-3e8d-4969-a078-d2abe625589d
+name: Apache Answers
+version: Rolling Latest
+description:
+  content: |-
+    Create a Q&A or product support web site in seconds using Apache Answer.
+--- # HomeboxApp
+guid: 3ae114e3-aca2-41fc-9e34-c505624b73ed
+name: Apache Answers
+version: Rolling Latest
+description:
+  content: |-
+    Create a Q&A or product support web site in seconds using Apache Answer.
+spec:
+  name: apache/answer
+  label: 2.0.2
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  network_ports:
+    - id: 0
+      name: "Web Page"
+      description:
+        content: |-
+          This is the web site that we can use to interact with the Q&A site
+      port_number: 80
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      remappable: false
+      supported_network_types:
+        - "SUBNET"
+        - "INTERNET"
+      hostname_suggestions:
+        - "support"
+        - "support-{instanceId}"
+        - "questions"
+        - "questions-{instanceId}"
+  functions:
+    - id: 0
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: "Set('selected_postgres', SelectRdbmsByAppInstanceId(dep[0].appInstanceId, appInstanceId, 0))"
+  environment_variables:
+    - id: 0
+      key: INSTALL_PORT
+      value: "80"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 1
+      key: AUTO_INSTALL
+      value: "true"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 2
+      key: DB_TYPE
+      value: "postgres"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 3
+      key: DB_USERNAME
+      cvalue: "selected_postgres.userName"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 4
+      key: DB_PASSWORD
+      cvalue: "selected_postgres.password"
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 5
+      key: DB_HOST
+      cvalue: "Concat(selected_postgres.hostname, ':', selected_postgres.port)"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 6
+      key: DB_NAME
+      cvalue: "selected_postgres.schema"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 7
+      key: ADMIN_NAME
+      value: setupadmin
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 8
+      key: ADMIN_PASSWORD
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'admin_default_password', '{"style":"DENSITY_PASSWORD", "density_format":"MMMMMMMMMM"}')
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 9
+      key: ADMIN_EMAIL
+      cvalue: "Concat('support@', DomainZoneName(ports[0].instances[0].domainZoneId))"
+      mandatory: true
+      user_override: true
+      secret: false
+    - id: 10
+      key: CONTACT_EMAIL
+      cvalue: "Concat('support@', DomainZoneName(ports[0].instances[0].domainZoneId))"
+      mandatory: true
+      user_override: true
+      secret: false
+    - id: 11
+      key: EXTERNAL_CONTENT_DISPLAY
+      value: "ask_before_display"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 12
+      key: LANGUAGE
+      value: en-US
+      mandatory: true
+      user_override: true
+      secret: false
+    - id: 13
+      key: SITE_NAME
+      value: "Support Site"
+      mandatory: true
+      user_override: true
+      secret: false
+    - id: 14
+      key: SITE_URL
+      cvalue: Concat('https://', NullFault(ports[0].instances[0].domainName))
+      mandatory: true
+      user_override: false
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location where the Q&A site data files are stored.
+      mandatory: true
+      user_override: false
+      symbolic_name: data
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: ALWAYS
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems
+  dependencies:
+    - id: 0
+      family: "1d26d19e-f4ec-4f15-8f46-f4b1f1f4c35f" # PostgreSQL
+      mandatory: true
+      user_override: true
+      description:
+        content: |-
+          This Apache Answers App Release needs a PostgreSQL database to store your data.

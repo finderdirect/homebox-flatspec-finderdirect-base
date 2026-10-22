@@ -1,0 +1,539 @@
+--- # HomeboxFeature
+guid: 38b50b39-9921-495d-b7dc-cfea9d5229f1
+name: Gitea
+version: Rolling Update
+description:
+  content: |-
+    A self-hosted GIT repository for software development and community tools to support the development of the
+    software.
+--- # HomeboxApp
+guid: 56a2844e-c621-4f81-ac9e-90fd3c634901
+name: Gitea
+version: Rolling Update
+description:
+  content: |-
+    A self-hosted GIT repository for software development and community tools to support the development of the
+    software.
+spec:
+  name: docker.gitea.com/gitea
+  label: 1.26.2
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+    startup:
+      - name: init-directories
+        inherit: [ container, storage, environment ]
+        command: "/scripts/init_directory_structure.sh"
+        args: [ ]
+      - name: init-app-ini
+        #              - name: TMP_EXISTING_ENVS_FILE
+        #                value: /tmp/existing-envs
+        #              - name: ENV_TO_INI_MOUNT_POINT
+        #                value: /env-to-ini-mounts
+        #              - name: inline-config-sources
+        #                mountPath: /env-to-ini-mounts/inlines/
+        #                mountPath: "/env-to-ini-mounts/additionals/{{ $idx }}/"
+        inherit: [ container, storage, environment ]
+        command: "/scripts/config_environment.sh"
+        args: [ ]
+        environment_variables:
+          - id: 5
+            mandatory: true
+            user_override: false
+            key: TMP_RAW_GPG_KEY
+            value: "/raw/private.asc"
+            secret: false
+      - name: configure-gpg
+        inherit: [ container, storage, environment ]
+        command: "/scripts/configure_gpg_environment.sh"
+        args: [ ]
+        environment_variables:
+          - id: 4
+            mandatory: true
+            user_override: false
+            key: GNUPGHOME
+            value: "/data/gpg"
+            secret: false
+          - id: 5
+            mandatory: true
+            user_override: false
+            key: TMP_RAW_GPG_KEY
+            value: "/raw/private.asc"
+            secret: false
+        storage_locations:
+          - id: 1
+            description:
+              content: |-
+                GPG Private key mount
+            mandatory: true
+            user_override: false
+            symbolic_name: gpg
+            multi: false
+            size_approximation: KBS
+            system_auto: true
+            storage_location_guidance:
+              - "mount:file"
+              - "color:secret"
+              - "create:name:private.asc"
+              - "create:contents:GenPrivateKey(appInstanceId, 'GPG', 'default-pgp')"
+            read_only: false
+            container_path_mapping: '/raw'
+            backup: ALWAYS
+      - name: configure-gitea
+        inherit: [ container, storage, environment ]
+        command: "/scripts/configure_gitea.sh"
+        args: [ ]
+        env:
+          - name: HOME
+            value: /data/gitea/git
+            # TODO LDAP support
+            # TODO Oauth support
+          - name: GITEA_ADMIN_USERNAME
+            cvalue: "CreateAppInstanceSecret(appInstanceId, 'username')"
+          - name: GITEA_ADMIN_PASSWORD
+            cvalue: "CreateAppInstanceSecret(appInstanceId, 'password')"
+          - name: GITEA_ADMIN_PASSWORD_MODE
+            value: initialOnlyNoReset
+    files:
+      # From Helm Chart
+      - container_path: "/scripts/configure_gpg_environment.sh"
+        insertion_mode: CONFIGMAP
+        permissions: 700
+        content: |-
+          #!/usr/bin/env bash
+          set -eu
+
+          gpg --batch --import "$TMP_RAW_GPG_KEY"
+      - container_path: "/scripts/configure_gitea.sh"
+        insertion_mode: CONFIGMAP
+        permissions: 700
+        content: |-
+          #!/usr/bin/env bash
+
+          set -euo pipefail
+
+          echo '==== BEGIN GITEA CONFIGURATION ===='
+
+          { # try
+            gitea migrate
+          } || { # catch
+            echo "Gitea migrate might fail due to database connection...This init-container will try again in a few seconds"
+            exit 1
+          }
+
+          {{- if include "valkey.servicename" . }}
+          function test_valkey_connection() {
+            local RETRY=0
+            local MAX=30
+
+            echo 'Wait for valkey to become avialable...'
+            until [ "${RETRY}" -ge "${MAX}" ]; do
+              RES_OPTIONS="ndots:0" nc -vz -w2 {{ include "valkey.servicename" . }} {{ include "valkey.port" . }} && break
+              RETRY=$[${RETRY}+1]
+              echo "...not ready yet (${RETRY}/${MAX})"
+            done
+
+            if [ "${RETRY}" -ge "${MAX}" ]; then
+              echo "Valkey not reachable after '${MAX}' attempts!"
+              exit 1
+            fi
+          }
+
+          test_valkey_connection
+          {{- end }}
+
+
+          {{- if or .Values.gitea.admin.existingSecret (and .Values.gitea.admin.username .Values.gitea.admin.password) }}
+          function configure_admin_user() {
+            local full_admin_list=$(gitea admin user list --admin)
+            local actual_user_table=''
+
+            # We might have distorted output due to warning logs, so we have to detect the actual user table by its headline and trim output above that line
+            local regex="(.*)(ID\s+Username\s+Email\s+IsActive.*)"
+            if [[ "${full_admin_list}" =~ $regex ]]; then
+              actual_user_table=$(echo "${BASH_REMATCH[2]}" | tail -n+2) # tail'ing to drop the table headline
+            else
+              # This code block should never be reached, as long as the output table header remains the same.
+              # If this code block is reached, the regex doesn't match anymore and we probably have to adjust this script.
+
+              echo "ERROR: 'configure_admin_user' was not able to determine the current list of admin users."
+              echo "       Please review the output of 'gitea admin user list --admin' shown below."
+              echo "       If you think it is an issue with the Helm Chart provisioning, file an issue at https://gitea.com/gitea/helm-gitea/issues."
+              echo "DEBUG: Output of 'gitea admin user list --admin'"
+              echo "--"
+              echo "${full_admin_list}"
+              echo "--"
+              exit 1
+            fi
+
+            local ACCOUNT_ID=$(echo "${actual_user_table}" | grep -E "\s+${GITEA_ADMIN_USERNAME}\s+" | awk -F " " "{printf \$1}")
+            if [[ -z "${ACCOUNT_ID}" ]]; then
+              local -a create_args
+              create_args=(--admin --username "${GITEA_ADMIN_USERNAME}" --password "${GITEA_ADMIN_PASSWORD}" --email {{ .Values.gitea.admin.email | quote }})
+              if [[ "${GITEA_ADMIN_PASSWORD_MODE}" = initialOnlyRequireReset ]]; then
+                create_args+=(--must-change-password=true)
+              else
+                create_args+=(--must-change-password=false)
+              fi
+              echo "No admin user '${GITEA_ADMIN_USERNAME}' found. Creating now..."
+              gitea admin user create "${create_args[@]}"
+              echo '...created.'
+            else
+              if [[ "${GITEA_ADMIN_PASSWORD_MODE}" = keepUpdated ]]; then
+                echo "Admin account '${GITEA_ADMIN_USERNAME}' already exist. Running update to sync password..."
+                # See https://gitea.com/gitea/helm-gitea/issues/673
+                # --must-change-password argument was added to change-password, defaulting to true, counter to the previous behavior
+                #   which acted as if it were provided with =false. If the argument is present in this version of gitea, then we
+                #   should add it to prevent requiring frequent admin password resets.
+                local -a change_args
+                change_args=(--username "${GITEA_ADMIN_USERNAME}" --password "${GITEA_ADMIN_PASSWORD}")
+                if gitea admin user change-password --help | grep -F -- '--must-change-password' >/dev/null; then
+                  change_args+=(--must-change-password=false)
+                fi
+                gitea admin user change-password "${change_args[@]}"
+                echo '...password sync done.'
+              else
+                echo "Admin account '${GITEA_ADMIN_USERNAME}' already exist, but update mode is set to '${GITEA_ADMIN_PASSWORD_MODE}'. Skipping."
+              fi
+            fi
+          }
+
+          configure_admin_user
+          {{- end }}
+
+          function configure_ldap() {
+            {{- if .Values.gitea.ldap }}
+            {{- range $idx, $value := .Values.gitea.ldap }}
+            local LDAP_NAME={{ (printf "%s" $value.name) | squote }}
+            local full_auth_list=$(gitea admin auth list --vertical-bars)
+            local actual_auth_table=''
+
+            # We might have distorted output due to warning logs, so we have to detect the actual user table by its headline and trim output above that line
+            local regex="(.*)(ID\s+\|Name\s+\|Type\s+\|Enabled.*)"
+            if [[ "${full_auth_list}" =~ $regex ]]; then
+              actual_auth_table=$(echo "${BASH_REMATCH[2]}" | tail -n+2) # tail'ing to drop the table headline
+            else
+              # This code block should never be reached, as long as the output table header remains the same.
+              # If this code block is reached, the regex doesn't match anymore and we probably have to adjust this script.
+
+              echo "ERROR: 'configure_ldap' was not able to determine the current list of authentication sources."
+              echo "       Please review the output of 'gitea admin auth list --vertical-bars' shown below."
+              echo "       If you think it is an issue with the Helm Chart provisioning, file an issue at https://gitea.com/gitea/helm-gitea/issues."
+              echo "DEBUG: Output of 'gitea admin auth list --vertical-bars'"
+              echo "--"
+              echo "${full_auth_list}"
+              echo "--"
+              exit 1
+            fi
+
+            local GITEA_AUTH_ID=$(echo "${actual_auth_table}" | grep -E "\|${LDAP_NAME}\s+\|" | grep -iE '\|LDAP \(via BindDN\)\s+\|' | awk -F " "  "{print \$1}")
+
+            if [[ -z "${GITEA_AUTH_ID}" ]]; then
+              echo "No ldap configuration found with name '${LDAP_NAME}'. Installing it now..."
+              gitea admin auth add-ldap {{- include "gitea.ldap_settings" (list $idx $value) | indent 1 }}
+              echo '...installed.'
+            else
+              echo "Existing ldap configuration with name '${LDAP_NAME}': '${GITEA_AUTH_ID}'. Running update to sync settings..."
+              gitea admin auth update-ldap --id "${GITEA_AUTH_ID}" {{- include "gitea.ldap_settings" (list $idx $value) | indent 1 }}
+              echo '...sync settings done.'
+            fi
+            {{- end }}
+            {{- else }}
+              echo 'no ldap configuration... skipping.'
+            {{- end }}
+          }
+
+          configure_ldap
+
+          function configure_oauth() {
+            {{- if .Values.gitea.oauth }}
+            {{- range $idx, $value := .Values.gitea.oauth }}
+            local OAUTH_NAME={{ (printf "%s" $value.name) | squote }}
+            local full_auth_list=$(gitea admin auth list --vertical-bars)
+            local actual_auth_table=''
+
+            # We might have distorted output due to warning logs, so we have to detect the actual user table by its headline and trim output above that line
+            local regex="(.*)(ID\s+\|Name\s+\|Type\s+\|Enabled.*)"
+            if [[ "${full_auth_list}" =~ $regex ]]; then
+              actual_auth_table=$(echo "${BASH_REMATCH[2]}" | tail -n+2) # tail'ing to drop the table headline
+            else
+              # This code block should never be reached, as long as the output table header remains the same.
+              # If this code block is reached, the regex doesn't match anymore and we probably have to adjust this script.
+
+              echo "ERROR: 'configure_oauth' was not able to determine the current list of authentication sources."
+              echo "       Please review the output of 'gitea admin auth list --vertical-bars' shown below."
+              echo "       If you think it is an issue with the Helm Chart provisioning, file an issue at https://gitea.com/gitea/helm-gitea/issues."
+              echo "DEBUG: Output of 'gitea admin auth list --vertical-bars'"
+              echo "--"
+              echo "${full_auth_list}"
+              echo "--"
+              exit 1
+            fi
+
+            local AUTH_ID=$(echo "${actual_auth_table}" | grep -E "\|${OAUTH_NAME}\s+\|" | grep -iE '\|OAuth2\s+\|' | awk -F " "  "{print \$1}")
+
+            if [[ -z "${AUTH_ID}" ]]; then
+              echo "No oauth configuration found with name '${OAUTH_NAME}'. Installing it now..."
+              gitea admin auth add-oauth {{- include "gitea.oauth_settings" (list $idx $value) | indent 1 }}
+              echo '...installed.'
+            else
+              echo "Existing oauth configuration with name '${OAUTH_NAME}': '${AUTH_ID}'. Running update to sync settings..."
+              gitea admin auth update-oauth --id "${AUTH_ID}" {{- include "gitea.oauth_settings" (list $idx $value) | indent 1 }}
+              echo '...sync settings done.'
+            fi
+            {{- end }}
+            {{- else }}
+              echo 'no oauth configuration... skipping.'
+            {{- end }}
+          }
+
+          configure_oauth
+
+          echo '==== END GITEA CONFIGURATION ===='
+      # From Helm Chart
+      - container_path: "/scripts/config_environment.sh"
+        insertion_mode: CONFIGMAP
+        permissions: 700
+        content: |-
+          #!/usr/bin/env bash
+          set -euo pipefail
+
+          function env2ini::log() {
+          printf "${1}\n"
+          }
+
+          function env2ini::read_config_to_env() {
+          local section="${1}"
+          local line="${2}"
+
+          if [[ -z "${line}" ]]; then
+          # skip empty line
+          return
+          fi
+
+          # 'xargs echo -n' trims all leading/trailing whitespaces and a trailing new line
+          local setting="$(awk -F '=' '{print $1}' <<< "${line}" | xargs echo -n)"
+
+          if [[ -z "${setting}" ]]; then
+          env2ini::log '  ! invalid setting'
+          exit 1
+          fi
+
+          local value=''
+          local regex="^${setting}(\s*)=(\s*)(.*)"
+          if [[ $line =~ $regex ]]; then
+          value="${BASH_REMATCH[3]}"
+          else
+          env2ini::log '  ! invalid setting'
+          exit 1
+          fi
+
+          env2ini::log "    + '${setting}'"
+
+          if [[ -z "${section}" ]]; then
+          export "GITEA____${setting^^}=${value}"                           # '^^' makes the variable content uppercase
+          return
+          fi
+
+          local masked_section="${section//./_0X2E_}"                            # '//' instructs to replace all matches
+          masked_section="${masked_section//-/_0X2D_}"
+
+          export "GITEA__${masked_section^^}__${setting^^}=${value}"        # '^^' makes the variable content uppercase
+          }
+
+          function env2ini::reload_preset_envs() {
+          env2ini::log "Reloading preset envs..."
+
+          while read -r line; do
+          if [[ -z "${line}" ]]; then
+          # skip empty line
+          return
+          fi
+
+          # 'xargs echo -n' trims all leading/trailing whitespaces and a trailing new line
+          local setting="$(awk -F '=' '{print $1}' <<< "${line}" | xargs echo -n)"
+
+          if [[ -z "${setting}" ]]; then
+          env2ini::log '  ! invalid setting'
+          exit 1
+          fi
+
+          local value=''
+          local regex="^${setting}(\s*)=(\s*)(.*)"
+          if [[ $line =~ $regex ]]; then
+          value="${BASH_REMATCH[3]}"
+          else
+          env2ini::log '  ! invalid setting'
+          exit 1
+          fi
+
+          env2ini::log "  + '${setting}'"
+
+          export "${setting^^}=${value}"                           # '^^' makes the variable content uppercase
+          done < "$TMP_EXISTING_ENVS_FILE"
+
+          rm $TMP_EXISTING_ENVS_FILE
+          }
+
+          function env2ini::process_config_file() {
+          local config_file="${1}"
+          local section="$(basename "${config_file}")"
+
+          if [[ $section == '_generals_' ]]; then
+          env2ini::log "  [ini root]"
+          section=''
+          else
+          env2ini::log "  ${section}"
+          fi
+
+          while read -r line; do
+          env2ini::read_config_to_env "${section}" "${line}"
+          done < <(awk 1 "${config_file}")                             # Helm .toYaml trims the trailing new line which breaks line processing; awk 1 ... adds it back while reading
+          }
+
+          function env2ini::load_config_sources() {
+          local path="${1}"
+
+          if [[ -d "${path}" ]]; then
+          env2ini::log "Processing $(basename "${path}")..."
+
+          while read -d '' configFile; do
+          env2ini::process_config_file "${configFile}"
+          done < <(find "${path}" -type l -not -name '..data' -print0)
+
+          env2ini::log "\n"
+          fi
+          }
+
+          function env2ini::generate_initial_secrets() {
+          # These environment variables will either be
+          #   - overwritten with user defined values,
+          #   - initially used to set up Gitea
+          # Anyway, they won't harm existing app.ini files
+
+          export GITEA__SECURITY__INTERNAL_TOKEN=$(gitea generate secret INTERNAL_TOKEN)
+          export GITEA__SECURITY__SECRET_KEY=$(gitea generate secret SECRET_KEY)
+          export GITEA__OAUTH2__JWT_SECRET=$(gitea generate secret JWT_SECRET)
+          export GITEA__SERVER__LFS_JWT_SECRET=$(gitea generate secret LFS_JWT_SECRET)
+
+          env2ini::log "...Initial secrets generated\n"
+          }
+
+          # save existing envs prior to script execution. Necessary to keep order of preexisting and custom envs
+          env | (grep -e '^GITEA__' || [[ $? == 1 ]]) > $TMP_EXISTING_ENVS_FILE
+
+          # MUST BE CALLED BEFORE OTHER CONFIGURATION
+          env2ini::generate_initial_secrets
+
+          env2ini::load_config_sources "$ENV_TO_INI_MOUNT_POINT/inlines/"
+          env2ini::load_config_sources "$ENV_TO_INI_MOUNT_POINT/additionals/"
+
+          # load existing envs to override auto generated envs
+          env2ini::reload_preset_envs
+
+          env2ini::log "=== All configuration sources loaded ===\n"
+
+          # safety to prevent rewrite of secret keys if an app.ini already exists
+          if [ -f ${GITEA_APP_INI} ]; then
+          env2ini::log 'An app.ini file already exists. To prevent overwriting secret keys, these settings are dropped and remain unchanged:'
+          env2ini::log '  - security.INTERNAL_TOKEN'
+          env2ini::log '  - security.SECRET_KEY'
+          env2ini::log '  - oauth2.JWT_SECRET'
+          env2ini::log '  - server.LFS_JWT_SECRET'
+
+          unset GITEA__SECURITY__INTERNAL_TOKEN
+          unset GITEA__SECURITY__SECRET_KEY
+          unset GITEA__OAUTH2__JWT_SECRET
+          unset GITEA__SERVER__LFS_JWT_SECRET
+          fi
+
+          gitea config edit-ini --apply-env --config "$GITEA_APP_INI" --out "$GITEA_APP_INI"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location Gitea will store data
+      mandatory: true
+      user_override: true
+      symbolic_name: data
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: ALWAYS
+  network_ports:
+    - id: 0
+      name: "GIT-SSH"
+      description:
+        content: |-
+          This is the SSH port that is used to communicate with GIT clients.
+      port_number: 22
+      protocol: "TCP"
+      mandatory: false
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+    - id: 1
+      name: "Web Site"
+      description:
+        content: |-
+          This is the web site communications port used to interact with Gitea interactively.
+      port_number: 3000
+      protocol: "HTTP"
+      mandatory: false
+      multi: false
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+  environment_variables:
+    - id: 0
+      mandatory: true
+      user_override: false
+      key: GITEA_WORK_DIR
+      value: "/data"
+      secret: false
+    - id: 1
+      mandatory: true
+      user_override: false
+      key: GITEA_APP_INI
+      value: "/data/gitea/conf/app.ini"
+      secret: false
+    - id: 2
+      mandatory: true
+      user_override: false
+      key: GITEA_CUSTOM
+      value: "/data/gitea"
+      secret: false
+    - id: 3
+      mandatory: true
+      user_override: false
+      key: GITEA_TEMP
+      value: "/tmp/gitea"
+      secret: false
+    - id: 4
+      mandatory: true
+      user_override: false
+      key: GNUPGHOME
+      value: "/data/gpg"
+      secret: false
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems

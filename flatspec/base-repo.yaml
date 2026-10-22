@@ -1,0 +1,18 @@
+--- # HomeboxFeature
+guid: 0491896d-5c51-4c81-8955-9a267787c91d
+name: "Base Repository"
+version: 1
+--- # HomeboxAppRepository
+guid: "47855b43-e70c-4a68-8352-2c08a6116083"
+name: "Finderdirect BASE"
+type: "CROWL_V1"
+locator: "https://files.finderdirect.org/crowl-base"
+security_categories:
+  - "APP_PURE"
+  - "APP_SHARED_DISK"
+  - "APP_MONITORING_RESTRICTED"
+  - "APP_SHARED_DISK_NETWORK_LIMITED"
+  - "SYS_PURPLE"
+  - "SYS_BLACK"
+enabled: true
+automatic_updates_permitted: true

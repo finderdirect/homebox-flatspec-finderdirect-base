@@ -1,0 +1,61 @@
+--- # HomeboxFeature
+guid: bd3c101e-69a1-465a-a087-e63acae7e1d0
+name: Homebox Core Entities
+version: 1
+description:
+  content: |-
+    This set features applies some baseline rules around authorization that all repositories should reference for
+    access and rights management.
+auto_import: true
+auto_update: true
+--- # HomeboxAccessScope
+guid: 88c05987-d42d-430e-9a8b-f146a9c188ba
+name: Import/Remove App
+--- # HomeboxAccessScope
+guid: 8f76e147-adf5-46b4-9bd2-68a9818172f3
+name: Install/Uninstall App
+--- # HomeboxAccessScope
+guid: 39e24c5c-5c83-476b-a1d4-0a5954a1b5aa
+name: Start/Stop App
+--- # HomeboxAccessScope
+guid: 6d180cab-35f3-4202-a3fa-fd0c0a57ce40
+name: Execute App Function
+--- # HomeboxAccessScope
+guid: 5f8d7908-1b85-4e48-8bf7-ff804d0acbe2
+name: Execute Sys Function
+--- # HomeboxAccessScope
+guid: a4dd66bf-4660-44ad-96d0-56ac1a2f3c7b
+name: CRUD Host Agent Config
+--- # HomeboxAccessScope
+guid: 73c70173-6c7c-42ab-990f-e03193e2b7a3
+name: CRUD Storage Location
+--- # HomeboxAccessScope
+guid: 9cb57bdd-a7b1-4c89-aba6-41a66626f983
+name: CRUD Homebox User at or less
+--- # HomeboxAccessScope
+guid: f8d0b9ac-6e28-4b64-92c7-49b9c98d076a
+name: CRUD Homebox Group at or less
+--- # HomeboxAccessScope
+guid: b0773202-6b71-4ad8-8793-b572e6a8478e
+name: Import Signer
+--- # HomeboxAccessScope
+guid: fc2aceb4-cbe8-4108-aea4-59c5067bf207
+name: Buddy Delegate Login
+--- # HomeboxAccessScope
+guid: e81aecc7-ebeb-4ab5-b097-b4cf692c1bf7
+name: Admin Console Login
+--- # HomeboxAccessScope
+guid: 495faa13-2632-4205-a2be-15d3f4c134d4
+name: Tenant App Login
+--- # HomeboxAccessRole
+guid: b55b39ce-deda-4f01-84a8-e0ed9fad2211
+name: Super Admin
+scopes:
+  # TODO all rules
+  - 88c05987-d42d-430e-9a8b-f146a9c188ba
+--- # HomeboxAccessRole
+guid: d490de79-0e13-471d-adad-781a1b94cc9b
+name: Admin
+scopes:
+  # TODO all rules
+  - 88c05987-d42d-430e-9a8b-f146a9c188ba

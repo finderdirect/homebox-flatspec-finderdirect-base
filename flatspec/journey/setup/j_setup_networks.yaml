@@ -1,0 +1,62 @@
+--- # HomeboxFeature
+guid: bd03fbf4-acb9-45c4-8e53-a416e76abd37
+name: Homebox Setup Networks
+version: 1
+description:
+  content: |-
+    The list of journeys a user will take on their initial network setup process
+auto_import: true
+auto_update: true
+--- # HomeboxJourney
+guid: 5ae9ecb2-5df2-49d0-b228-59143d917517
+short_description:
+  content: |-
+    Configure Homebox Network
+description:
+  content: |-
+    Before you can use apps, you need to determine how you want people to connect to your Homebox content. This wizard
+    will walk you through setting up your Homebox to allow connections into your Homebox.
+exclusivity: MULTI_EXCLUSIVE
+create_first_automatically: true
+order: 10
+duration_minutes: 15
+steps:
+  - id: 0
+    order: 101
+    short_description:
+      content: |-
+        Configure Supported Network Types
+    description:
+      content: |-
+        Configure Supported Network Types
+    task:
+      job_ref:
+        distributor: finderdirect
+        name: ConfigureSupportedNetworkTypes
+        version: 1
+  - id: 1
+    order: 200
+    short_description:
+      content: |-
+        Configure Domain Names
+    description:
+      content: |-
+        Configure Domain Names
+    task:
+      job_ref:
+        distributor: finderdirect
+        name: ConfigureNetworkNames
+        version: 1
+  - id: 2
+    order: 300
+    short_description:
+      content: |-
+        Configure Certificate Providers
+    description:
+      content: |-
+        Configure Certificate Providers
+    task:
+      job_ref:
+        distributor: finderdirect
+        name: ConfigureCertificateProviders
+        version: 1

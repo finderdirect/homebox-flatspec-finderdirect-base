@@ -1,0 +1,135 @@
+--- # HomeboxFeature
+guid: 21c88ffa-bfee-4e25-89be-aeb9e2b2af26
+name: [WIP] CBWebReader
+version: Rolling Update
+description:
+  content: |-
+    A comic book reader which uses self-hosted CBX file backups as a source
+--- # HomeboxApp
+guid: bf894515-0f33-4e68-b28f-facefecb3630
+name: CBWebReader
+version: Rolling Update
+description:
+  content: |-
+    A comic book reader which uses self-hosted CBX file backups as a source
+spec:
+  name: ajurna/cbwebreader
+  label: 2.0.0
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: false
+  network_ports:
+    - id: 0
+      name: "Web Viewer"
+      description:
+        content: |-
+          This is the communication port used to view the web comics from.
+      port_number: 8000
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "comics"
+        - "comics-{instanceId}"
+  environment_variables:
+    # Set this or it won't work.
+    DJANGO_SECRET_KEY=
+
+    DJANGO_DEBUG=False
+
+    #set this to the hostname of your server.
+    DJANGO_ALLOWED_HOSTS=localhost
+
+    DB_USER=admin
+    # Please set a better password
+    DB_PASS=password
+    DB_HOST=database
+    DB_DATABASE=cbwebreader
+
+    # https://github.com/jacobian/dj-database-url
+    DATABASE_URL=postgres://${DB_USER}:${DB_PASS}@${DB_HOST}/${DB_DATABASE}
+
+    # Path to your comics *inside* the container. Keep this as a container path.
+    COMIC_BOOK_VOLUME=/comics
+    # Host path that is mounted to the path above.
+    COMIC_BOOK_HOST_PATH=/media/plex/comics
+
+    STATIC_ROOT='/static'
+
+    MEDIA_ROOT='/media'
+
+    # This expects the office winrar unrar command line tool for windows or linux.
+    # Will work without setting if it is in the path
+    # UNRAR_TOOL = 'unrar.exe'
+
+    # for google recaptcha 2
+    # DJANGO_CBREADER_USE_RECAPTCHA = True
+    # DJANGO_RECAPTCHA_PRIVATE_KEY = ''
+    # DJANGO_RECAPTCHA_PUBLIC_KEY = ''
+
+    # Comment the following if not using a reverse proxy.
+    USE_X_FORWARDED_HOST=True
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location CBWebReader will store its system files
+      mandatory: true
+      user_override: false
+      symbolic_name: config
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/config' ]
+      read_only: false
+      container_path_mapping: '/src'
+      backup: ALWAYS
+    - id: 1
+      description:
+        content: |-
+          The location that you put your comic files to be read
+      mandatory: true
+      user_override: false
+      symbolic_name: media
+      multi: false
+      size_approximation: GBS
+      system_auto: false
+      storage_location_guidance: [ ]
+      read_only: true
+      container_path_mapping: '/media'
+      backup: NEVER
+    - id: 3
+      description:
+        content: |-
+          Storage location used by the app to store temporary data
+      mandatory: true
+      user_override: false
+      symbolic_name: static
+      multi: false
+      size_approximation: GBS
+      system_auto: false
+      storage_location_guidance: [ '{apphome}/static' ]
+      read_only: false
+      container_path_mapping: '/static'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems
+      

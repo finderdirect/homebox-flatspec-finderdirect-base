@@ -1,0 +1,191 @@
+--- # HomeboxFeature
+guid: 5ccf4928-c56a-4adb-a67f-e3f534f800b0
+name: qBittorrent
+version: Rolling Latest
+description:
+  content: |-
+    A BitTorrent client. This app allows for online distributed files to be shared using the BitTorrent protocol.
+--- # HomeboxApp
+guid: 1106bcbb-047a-4449-9873-e69c541aaa50
+name: qBittorrent
+version: Rolling Latest
+description:
+  content: |-
+    A BitTorrent client. This app allows for online distributed files to be shared using the BitTorrent protocol.
+spec:
+  name: linuxserver/qbittorrent
+  label: 5.2.3
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  network_ports:
+    - id: 0
+      name: "HTTP Admin"
+      description:
+        content: |-
+          This is the communication port used to make web requests to. This can access administrative functions.
+          
+          **It is highly recommended to *not* serve this site on the public internet unless you exclusively access
+          Homebox remotely without a secure connection.**
+      port_number: 8080
+      protocol: "HTTPS"
+      mandatory: true
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "SUBNET"
+        - "INTERNET"
+      hostname_suggestions:
+        - "qbittorrent"
+        - "qbittorrent-{instanceId}"
+        - "bt"
+        - "bt-{instanceId}"
+    - id: 1
+      name: "BitTorrent TCP"
+      description:
+        content: |-
+          This port facilitates BitTorrent-over-TCP data. Once set, you will need to configure qBittorrent to use this
+          port. This can be done in Tools -> Connection -> Listening Port.
+          
+          Note, only one app can use this port. If you have multiple BitTorrent apps running in your network, you may
+          need to give them unique port numbers.
+          
+          **If you choose NOT to publish a port, some BitTorrent trackers may not be accessible, and your ability to
+          download could be significantly impaired.**
+      port_number: 6881
+      protocol: "TCP"
+      mandatory: false
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "INTERNET"
+    - id: 2
+      name: "BitTorrent UDP"
+      description:
+        content: |-
+          This port facilitates BitTorrent-over-UDP data. Once set, you will need to configure qBittorrent to use this
+          port. This can be done in Tools -> Connection -> Listening Port.
+          
+          Note, only one app can use this port. If you have multiple BitTorrent apps running in your network, you may
+          need to give them unique port numbers.
+          
+          **If you choose NOT to publish a port, some BitTorrent trackers may not be accessible, and your ability to
+          download could be significantly impaired.**
+      port_number: 6881
+      protocol: "UDP"
+      mandatory: false
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "INTERNET"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location Redis will store its system files. Redis is generally used for temporary files, and is not often backed
+          up. If you know your apps are using Redis as a database and not just temporary files, be sure to backup this
+          storage location.
+      mandatory: true
+      user_override: false
+      symbolic_name: config
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/config' ]
+      read_only: false
+      container_path_mapping: '/config'
+      backup: ALWAYS
+    - id: 1
+      description:
+        content: |-
+          This is the file location torrent downloaded files are put into while they're being fetched and shared with
+          others. If qBittorrent is being used with other download coordination apps, all apps should be configured to
+          use the same location.
+      mandatory: true
+      user_override: true
+      symbolic_name: downloads
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ ]
+      read_only: false
+      container_path_mapping: '/downloads'
+      backup: NEVER
+    - id: 2
+      description:
+        content: |-
+          App Run Directory
+      mandatory: true
+      user_override: false
+      symbolic_name: data_run
+      multi: false
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/run' ]
+      read_only: false
+      container_path_mapping: '/run'
+      backup: NEVER
+    - id: 3
+      description:
+        content: |-
+          Misc other folders (for custom RSS feeds?)
+      mandatory: false
+      user_override: true
+      symbolic_name: other
+      multi: true
+      size_approximation: GBS
+      system_auto: false
+      storage_location_guidance: [  ]
+      read_only: false
+      container_path_mapping: '/misc'
+      backup: NEVER
+  environment_variables:
+    - id: 0
+      mandatory: true
+      user_override: false
+      key: WEBUI_PORT
+      value: "8080"
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          Timezone - Determines which time zone you prefer to be seen in the app.
+      key: TZ
+      mandatory: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default',Env('TZ'));TimezoneMap()"
+    - id: 2
+      key: PUID
+      value: "9999"
+      mandatory: true
+      secret: false
+      user_override: false
+    - id: 3
+      key: PGID
+      value: "9999"
+      mandatory: true
+      secret: false
+      user_override: false
+    #    - id: 4 Obsolete
+    - id: 5
+      key: TORRENTING_PORT
+      value: "6881"
+      mandatory: true
+      secret: false
+      user_override: false
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox app is only supported on AMD X64 or ARM 64 based hardware systems

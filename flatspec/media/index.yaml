@@ -1,0 +1,8 @@
+imports:
+  - immich.yaml
+  - jellyfin-2026042005.yaml
+  - koel-latest.yaml
+  - cap.yaml
+  - cbwebreader.yaml
+sub: [ ]
+cache_key: null

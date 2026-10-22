@@ -1,0 +1,280 @@
+# https://github.com/CapSoftware/Cap/blob/main/docker-compose.yml
+--- # HomeboxFeature
+guid: f8d41539-3963-4141-98ae-16dd1ba6d3fc
+name: Cap
+version: Rolling Latest
+description:
+  content: |-
+    Cap allows you to create pre-recorded videos of camera or desktop content with just a modern web browser. The files
+    can then be shared to others to download with magic links or via logins.
+--- # HomeboxApp
+guid: 7d035cf9-4429-4e02-9e28-964525c69df7
+name: Cap
+version: Rolling Latest
+description:
+  content: |-
+    Cap allows you to create pre-recorded videos of camera or desktop content with just a modern web browser. The files
+    can then be shared to others to download with magic links or via logins.
+spec:
+  name: ghcr.io/capsoftware/cap-web
+  label: latest
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+  functions:
+    - id: 0
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: "Set('selected_mysql', SelectRdbmsByAppInstanceId(dep[1].appInstanceId, appInstanceId, 1))"
+  network_ports:
+    - id: 0
+      name: "Web Port"
+      description:
+        content: |-
+          This is the communication port used to interact with this app using a web browser.
+      port_number: 3000
+      protocol: "HTTP"
+      mandatory: false
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "SUBNET"
+        - "INTERNET"
+      hostname_suggestions:
+        - "cap"
+        - "cap-{instanceId}"
+        - "screenshare"
+        - "screenshare-{instanceId}"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          The location Cap puts some temporary files to speed up the app.
+      mandatory: true
+      user_override: true
+      symbolic_name: cache
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/cache' ]
+      read_only: false
+      container_path_mapping: '/app/apps/web/.next/cache'
+      backup: NEVER
+  environment_variables:
+    - id: 0
+      key: DATABASE_URL
+      cvalue: |-
+        Concat('mysql://',NullFault(selected_mysql.userName),':',NullFault(selected_mysql.password),'@',NullFault(selected_mysql.hostname),':',NullFault(selected_mysql.port),'/',NullFault(selected_mysql.schema))
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 1
+      key: CAP_URL
+      cvalue: |-
+        Concat('https://', NullFault(ports[0].instances[0].domainName))
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 2
+      key: WEB_URL
+      cvalue: "env[1]"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 3
+      key: NEXTAUTH_URL
+      cvalue: "env[1]"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 4
+      key: DATABASE_ENCRYPTION_KEY
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'encryption_key', '{"style":"AL_ALNUM_MIXED", "length":54}')
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 5
+      key: NEXTAUTH_SECRET
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'nextauth_secret', '{"style":"AL_ALNUM_MIXED", "length":54}')
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 6
+      key: MEDIA_SERVER_WEBHOOK_SECRET
+      cvalue: |-
+        GetAppInstanceSharedSecret(dep[0].appInstanceId, 'shared_webhook_secret')
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 7
+      key: CAP_AWS_ACCESS_KEY
+      cvalue: "GetAppInstanceSharedSecret(dep[2].appInstanceId, 'access_key')"
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 8
+      key: CAP_AWS_SECRET_KEY
+      cvalue: "GetAppInstanceSharedSecret(dep[2].appInstanceId, 'secret_key')"
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 9
+      key: CAP_AWS_BUCKET
+      cvalue: "Concat('cap',appInstanceId)"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 10
+      key: CAP_AWS_REGION
+      value: us-east-1
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 11
+      key: S3_PUBLIC_ENDPOINT
+      cvalue: |-
+        Concat('https://',NullFault(dep[2].ports[0].instances[0].domainName))
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 12
+      key: S3_INTERNAL_ENDPOINT
+      cvalue: |-
+        Concat('http://',NullFault(AppInternalServiceHostname(dep[2].appInstanceId)),':',NullFault(AppInternalServicePort(dep[2].appInstanceId, 0)))
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 13
+      key: S3_PATH_STYLE
+      value: "true"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 14
+      key: RESEND_API_KEY
+      mandatory: false
+      user_override: true
+      secret: true
+    - id: 15
+      key: RESEND_FROM_DOMAIN
+      mandatory: false
+      user_override: true
+      secret: false
+    - id: 16
+      key: GOOGLE_CLIENT_ID
+      mandatory: false
+      user_override: true
+      secret: true
+    - id: 17
+      key: GOOGLE_CLIENT_SECRET
+      mandatory: false
+      user_override: true
+      secret: true
+    - id: 18
+      key: APPLE_CLIENT_ID
+      mandatory: false
+      user_override: true
+      secret: true
+    - id: 19
+      key: APPLE_CLIENT_SECRET
+      mandatory: false
+      user_override: true
+      secret: true
+    - id: 20
+      key: MEDIA_SERVER_URL
+      cvalue: "Concat('http://', NullFault(AppInternalServiceHostname(dep[0].appInstanceId)), ':', NullFault(AppInternalServicePort(dep[0].appInstanceId, 0)))"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 21
+      key: MEDIA_SERVER_WEBHOOK_URL
+      cvalue: "env[1]"
+      mandatory: true
+      user_override: false
+      secret: false
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox app is only supported on AMD X64 or ARM 64 based hardware systems
+  dependencies:
+    - id: 0
+      name: Cap Media Server
+      mandatory: true
+      user_override: true
+    - id: 1
+      family: 5898a942-e61b-4549-a89d-723af83454f6 # MySQL
+      mandatory: true
+      user_override: true
+    - id: 2
+      family: d7b21821-9058-40d8-9474-9398ec0cab51 # S3-like-AppLinked
+      mandatory: true
+      user_override: true
+--- # HomeboxApp
+guid: 1e1b44a7-5914-40cb-bb8f-277e687c89ab
+name: Cap Media Server
+version: Rolling Latest
+description:
+  content: |-
+    This is a part of the **Cap** application suite and a necessary piece of that app running correctly.
+spec:
+  name: ghcr.io/capsoftware/cap-media-server
+  label: latest
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+  network_ports:
+    - id: 0
+      name: "Cap Media"
+      description:
+        content: |-
+          This is the communication port used to interact with the cap web front-end.
+      port_number: 3456
+      protocol: "TCP"
+      mandatory: false
+      multi: false
+  environment_variables:
+    - id: 0
+      key: PORT
+      value: 3456
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 1
+      key: MEDIA_SERVER_WEBHOOK_SECRET
+      cvalue: |-
+        SetAppInstanceSharedSecret(appInstanceId, 'shared_webhook_secret', NullFault(CreateAppInstanceSecret(appInstanceId, 'webhook_secret', '{"style":"AL_ALNUM_LOWER", "length":20}')))
+      mandatory: true
+      user_override: false
+      secret: true
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox app is only supported on AMD X64 or ARM 64 based hardware systems

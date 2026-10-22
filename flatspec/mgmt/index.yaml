@@ -1,0 +1,6 @@
+imports:
+  - filebrowser.yaml
+  - redis-insight.yaml
+  - uptime-kuma.yaml
+sub: [ ]
+cache_key: null

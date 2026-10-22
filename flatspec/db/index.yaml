@@ -1,0 +1,8 @@
+guid: 47855b43-e70c-4a68-8352-2c08a6116083
+name: Finderdirect BASE
+imports:
+  - mysql-9.7.0.yaml
+  - mariadb-10.yaml
+  - vchord-postgres-18-1-1.yaml
+sub: [ ]
+cache_key: null

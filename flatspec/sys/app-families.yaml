@@ -1,0 +1,55 @@
+--- # HomeboxFeature
+guid: fd6338ac-abe4-4fec-b522-c79c3ae27655
+name: Homebox App Family Support
+version: 1
+description:
+  content: |-
+    Some Homebox apps need to communicate with other programs to function. This feature is a standard list of app
+    "families" which your apps can use to tell which apps are compatible with each-other. It is always recommended to
+    keep this up to date.
+auto_import: true
+auto_update: true
+--- # HomeboxAppFamily
+guid: '5898a942-e61b-4549-a89d-723af83454f6'
+name: 'mysql'
+categories:
+  - database
+  - auto-provision-rdbms
+--- # HomeboxAppFamily
+guid: 'e0daee4b-55d4-4af8-b88e-4d62c0be6f51'
+name: 'mysql-9'
+categories:
+  - database
+  - auto-provision-rdbms
+--- # HomeboxAppFamily
+guid: 'f10572c3-5b44-4b96-959e-baa5f9c847fd'
+name: 'PostgreSQL'
+categories:
+  - database
+  - auto-provision-rdbms
+--- # HomeboxAppFamily
+guid: '1d26d19e-f4ec-4f15-8f46-f4b1f1f4c35f'
+name: 'PostgreSQL-18'
+categories:
+  - database
+  - auto-provision-rdbms
+--- # HomeboxAppFamily
+guid: '5f6909ae-6137-4b43-b841-adb709d33365'
+name: 'S3-like'
+categories:
+  - objectstorage
+  - s3-like
+--- # HomeboxAppFamily
+guid: 'd7b21821-9058-40d8-9474-9398ec0cab51'
+name: 'S3-like-AppLinked'
+categories:
+  - objectstorage
+  - s3-like
+  - exclusive
+--- # HomeboxAppFamily
+guid: '05569404-d860-4cbd-baba-79e09d1d5936'
+name: 'S3-like-compliant'
+categories:
+  - objectstorage
+  - s3-like
+  - s3-compliant

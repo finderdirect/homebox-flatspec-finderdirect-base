@@ -1,0 +1,12 @@
+guid: 47855b43-e70c-4a68-8352-2c08a6116083
+name: Finderdirect BASE
+imports:
+  - apache-answers-2.0.2.yaml
+  - joplin-3.7.1.yaml
+  - koel-latest.yaml
+  - qbittorrent.yaml
+  - nextcloud.yaml
+  - webtop.yaml
+  - docker-mailserver.yaml
+sub: [ ]
+cache_key: null

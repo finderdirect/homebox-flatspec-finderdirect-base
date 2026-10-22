@@ -1,0 +1,208 @@
+--- # HomeboxFeature
+guid: 07b8e168-bbab-4958-aa0e-b19fbe061c68
+name: NextCloud
+version: Rolling Latest
+description:
+  content: |-
+    A suite of a bunch of related internet and cloud services hosted under the NextCloud banner. This is the core
+    infrastructure piece that other NextCloud components are managed through.
+--- # HomeboxApp
+guid: 479dc84b-86fe-44e4-9757-e43c959b2499
+name: NextCloud
+version: Rolling Latest
+description:
+  content: |-
+    A suite of a bunch of related internet and cloud services hosted under the NextCloud banner. This is the core
+    infrastructure piece that other NextCloud components are managed through.
+spec:
+  name: nextcloud
+  label: stable
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+    writable_root: true
+  functions:
+    - id: 0
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: "Set('selected_postgres', SelectRdbmsByAppInstanceId(dep[0].appInstanceId, appInstanceId, 0))"
+  network_ports:
+    - id: 0
+      name: "Management Communication"
+      description:
+        content: |-
+          This is the web port used to communicate and manage NextCloud. It is recommended to not host this on the
+          internet unless your Homebox is only available through the internet.
+      port_number: 80
+      protocol: "HTTP"
+      mandatory: true
+      multi: true
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "nextcloud-admin"
+        - "nextcloud-admin-{instanceId}"
+  environment_variables:
+    - id: 0
+      key: POSTGRES_HOST
+      description:
+        content: |-
+          The PostgreSQL database hostname
+      cvalue: "selected_postgres.hostname"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          The PostgreSQL database name
+      key: DB_DATABASE_NAME
+      cvalue: "selected_postgres.schema"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 2
+      description:
+        content: |-
+          The PostgreSQL database user name NextCloud will use to manage its data
+      key: POSTGRES_USER
+      cvalue: "selected_postgres.userName"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 3
+      description:
+        content: |-
+          The PostgreSQL database user password NextCloud will use to manage its data
+      key: POSTGRES_PASSWORD
+      cvalue: "selected_postgres.password"
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 5
+      key: NEXTCLOUD_ADMIN_USER
+      value: homeboxadmin
+      description:
+        content: |-
+          Name of the Nextcloud admin user
+      mandatory: true
+      user_override: true
+      secret: false
+    - id: 6
+      key: NEXTCLOUD_ADMIN_PASSWORD
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'admin_password', '{"style":"DENSITY_PASSWORD", "density_format":"MMMMMMMMMM"}')
+      description:
+        content: |-
+          Password for the Nextcloud admin user
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 7
+      description:
+        content: |-
+          Location where NextCloud system files should be saved
+      key: NEXTCLOUD_DATA_DIR
+      value: "/var/www/html/data"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 8
+      key: REDIS_HOST
+      cvalue: "AppInternalServiceHostname(dep[1].appInstanceId)"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 9
+      key: REDIS_HOST_PORT
+      cvalue: "AppInternalServicePort(dep[1].appInstanceId, 0)"
+      mandatory: true
+      user_override: false
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location that NextCloud stores its configuration and temporary files.
+      mandatory: true
+      user_override: false
+      symbolic_name: data
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/var/www'
+      backup: ALWAYS
+    - id: 1
+      description:
+        content: |-
+          PHP confd data
+      mandatory: true
+      user_override: false
+      symbolic_name: confd
+      multi: false
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/confd' ]
+      read_only: false
+      container_path_mapping: '/usr/local/etc/php/conf.d/'
+      backup: NEVER
+    - id: 2
+      description:
+        content: |-
+          PHP run data
+      mandatory: true
+      user_override: false
+      symbolic_name: run
+      multi: false
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/run' ]
+      read_only: false
+      container_path_mapping: '/var/run/apache2/'
+      backup: NEVER
+    - id: 3
+      description:
+        content: |-
+          PHP session
+      mandatory: true
+      user_override: false
+      symbolic_name: sessions
+      multi: false
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/sessions' ]
+      read_only: false
+      container_path_mapping: '/var/lib/php/sessions'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox release supports AMD64 and ARM64
+  dependencies:
+    - id: 0
+      family: "1d26d19e-f4ec-4f15-8f46-f4b1f1f4c35f" # PostgreSQL
+      mandatory: true
+      user_override: true
+      description:
+        content: |-
+          NextCloud needs a PostgreSQL database to store your cloud configuration data.
+    - id: 1
+      name: Redis
+      mandatory: true
+      user_override: true

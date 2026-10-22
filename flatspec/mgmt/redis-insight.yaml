@@ -1,0 +1,91 @@
+--- # HomeboxFeature
+guid: 55af367a-08ff-4cad-a1fa-8ad18c6ac71a
+name: Redis Insight
+version: Latest
+description:
+  content: |-
+    A development tool to interact with Redis in order to diagnose issues or view application data.
+--- # HomeboxApp
+guid: 46cfccda-b0ca-49d0-ad8d-ca8fd23b5f90
+name: Redis Insight
+version: Latest
+description:
+  content: |-
+    A development tool to interact with Redis in order to diagnose issues or view application data.
+spec:
+  name: redis/redisinsight
+  label: latest
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  network_ports:
+    - id: 0
+      name: "Web Port"
+      description:
+        content: |-
+          This is the communication port used to interact with this app using a web browser. The app doesn't contain
+          security, so you should never use this on the open internet without authentication in front of it.
+      port_number: 5540
+      protocol: "HTTP"
+      mandatory: false
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "SUBNET"
+      hostname_suggestions:
+        - "redisinsight"
+        - "redisinsight-{instanceId}"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Data recorded from the app
+      mandatory: true
+      user_override: false
+      symbolic_name: data
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: OPTIONAL
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          Redis hostname
+      key: REDIS_HOSTNAME
+      cvalue: "AppInternalServiceHostname(dep[0].appInstanceId)"
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          Redis port number
+      key: REDIS_PORT
+      cvalue: "AppInternalServicePort(dep[0].appInstanceId, 0)"
+      mandatory: true
+      user_override: false
+      secret: false
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox app is only supported on AMD X64 or ARM 64 based hardware systems
+  dependencies:
+    - id: 0
+      name: Redis
+      mandatory: true
+      user_override: true

@@ -1,0 +1,191 @@
+--- # HomeboxFeature
+guid: 06e24759-a28d-4126-97c2-6d2cba08e8b4
+name: Joplin
+version: Rolling Latest
+description:
+  content: |-
+    Joplin is a note taking app which has many integrations. This release uses PostgreSQL to store its storage content.
+--- # HomeboxApp
+guid: 72e9196a-392c-44af-8c87-3d71c674023a
+name: Joplin
+version: Rolling Latest
+description:
+  content: |-
+    Joplin is a note taking app which has many integrations. This release uses PostgreSQL to store its storage content.
+spec:
+  name: joplin/server
+  label: 3.7.1
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+  functions:
+    - id: 0
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: "Set('selected_postgres', SelectRdbmsByAppInstanceId(dep[0].appInstanceId, appInstanceId, 0))"
+  network_ports:
+    - id: 0
+      name: "Web Server Port"
+      description:
+        content: |-
+          This is the communication port used to communicate with Joplin for web and mobile requests.
+      port_number: 22300
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      supported_network_types:
+        - "SUBNET"
+        - "INTERNET"
+      hostname_suggestions:
+        - "joplin"
+        - "joplin-{instanceId}"
+        - "list"
+        - "list-{instanceId}"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Joplin Cache Files
+      mandatory: true
+      user_override: false
+      symbolic_name: cache
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/cache' ]
+      read_only: false
+      container_path_mapping: '/.cache'
+      backup: NEVER
+    - id: 1
+      description:
+        content: |-
+          Joplin App Log Messages
+      mandatory: true
+      user_override: false
+      symbolic_name: app_logs
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/app_logs' ]
+      read_only: false
+      container_path_mapping: '/opt/pm2'
+      backup: NEVER
+    - id: 2
+      description:
+        content: |-
+          Joplin Server Log Messages
+      mandatory: true
+      user_override: false
+      symbolic_name: server_logs
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/server_logs' ]
+      read_only: false
+      container_path_mapping: '/home/joplin/packages/server/logs'
+      backup: NEVER
+    - id: 3
+      description:
+        content: |-
+          Joplin Server Temp Files
+      mandatory: true
+      user_override: false
+      symbolic_name: temp
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/temp' ]
+      read_only: false
+      container_path_mapping: '/home/joplin/packages/server/temp'
+      backup: NEVER
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          The full URL of your Joplin server. The should match the domain name you assigned the "Web Server Port"
+      mandatory: true
+      user_override: false
+      key: "APP_BASE_URL"
+      cvalue: "Concat('https://', NullFault(ports[0].instances[0].domainName))"
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          This is the primary database that is configured for postgres. It will likely not be used by any apps directly, but
+          will facilitate the creation of the "primary" maintenance user who will be able to see all other app's databases
+      mandatory: true
+      user_override: false
+      key: POSTGRES_USER
+      cvalue: "selected_postgres.userName"
+      secret: false
+    - id: 2
+      description:
+        content: |-
+          This is the primary database that is configured for postgres. It will likely not be used by any apps directly, but
+          will facilitate the creation of the "primary" maintenance user who will be able to see all other app's databases
+      mandatory: true
+      user_override: false
+      key: POSTGRES_PASSWORD
+      cvalue: "selected_postgres.password"
+      secret: true
+    - id: 3
+      description:
+        content: |-
+          The PostgreSQL database (schema) that we'll use to store data.
+      mandatory: true
+      user_override: false
+      key: POSTGRES_DATABASE
+      cvalue: "selected_postgres.schema"
+      secret: false
+    - id: 4
+      description:
+        content: |-
+          The network port we can reach PostgreSQL.
+      mandatory: true
+      user_override: false
+      secret: false
+      key: "POSTGRES_PORT"
+      cvalue: "selected_postgres.port"
+    - id: 5
+      description:
+        content: |-
+          The network hostname we can reach PostgreSQL.
+      mandatory: true
+      user_override: false
+      secret: false
+      key: "POSTGRES_HOST"
+      cvalue: "selected_postgres.hostname"
+    - id: 6
+      description:
+        content: |-
+          The type of database to use with Joplin. This Joplin release relies on PostgreSQL.
+      mandatory: true
+      user_override: false
+      secret: false
+      key: "DB_CLIENT"
+      value: "pg"
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          Joplin is only supported on AMD X64 or ARM 64 based hardware systems for this release.
+  dependencies:
+    - id: 0
+      family: "1d26d19e-f4ec-4f15-8f46-f4b1f1f4c35f" # PostgreSQL
+      mandatory: true
+      user_override: true
+      description:
+        content: |-
+          Joplin needs a PostgreSQL database to store your notes and settings.

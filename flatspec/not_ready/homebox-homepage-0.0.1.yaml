@@ -1,0 +1,64 @@
+--- # HomeboxFeature
+guid: 40271f3c-be28-4488-96d0-f21aff91861d
+name: Homebox Homepage
+version: latest
+description:
+  content: |-
+    Homepage for *your* Internet.
+--- # HomeboxApp
+guid: 55560e7f-a377-46c1-81de-e8073f10a720
+name: Homebox Homepage
+version: latest
+description:
+  content: |-
+    Homepage for <i>your</i> Internet.
+spec:
+  name: homebox-homepage
+  label: latest
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  network_ports:
+    - id: 0
+      name: "Website Port"
+      description:
+        content: |-
+          This is the communication port used to make command requests. You don't need to add this port to a network if
+          you only plan to use Homebox apps with it. This is likely only beneficial if you're a software developer.
+      port_number: 8088
+      protocol: "HTTPS"
+      mandatory: false
+      multi: false
+      supported_network_types:
+        - "SUBNET"
+        - "INTERNET"
+      hostname_suggestions:
+        - "homebox-home"
+        - "homebox-home-{instanceId}"
+  storage_locations:
+    - id: 0
+      mandatory: true
+      user_override: false
+      symbolic_name: data
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: ALWAYS
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox app is only supported on AMD X64 or ARM 64 based hardware systems

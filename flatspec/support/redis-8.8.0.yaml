@@ -1,0 +1,71 @@
+--- # HomeboxFeature
+guid: 6347d5d5-0fda-4e5d-a0ea-612eb5f49965
+name: Redis
+version: Rolling Latest
+description:
+  content: |-
+    Redis is an app designed to speed up other apps by making temporarily data available to store and retrieve quickly.
+    You generally don't install Redis unless another app needs it, or you're interested in software development with it.
+--- # HomeboxApp
+guid: 198fd796-9b2c-4812-be8f-d8b6bc3efecc
+name: Redis
+version: Rolling Latest
+description:
+  content: |-
+    Redis is an app designed to speed up other apps by making temporarily data available to store and retrieve quickly.
+    You generally don't install Redis unless another app needs it, or you're interested in software development with it.
+spec:
+  name: redis
+  label: 8.8.0
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  network_ports:
+    - id: 0
+      name: "Redis Communications (Not Encrypted)"
+      description:
+        content: |-
+          This is the communication port used to make command requests. You don't need to add this port to a network if
+          you only plan to use Homebox apps with it. This is likely only beneficial if you're a software developer.
+      port_number: 6379
+      protocol: "REDIS"
+      mandatory: false
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "SUBNET"
+      hostname_suggestions:
+        - "redis"
+        - "redis-{instanceId}"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location Redis will store its system files. Redis is generally used for temporary files, and is not often backed
+          up. If you know your apps are using Redis as a database and not just temporary files, be sure to backup this
+          storage location.
+      mandatory: true
+      user_override: false
+      symbolic_name: data
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: OPTIONAL
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox app is only supported on AMD X64 or ARM 64 based hardware systems

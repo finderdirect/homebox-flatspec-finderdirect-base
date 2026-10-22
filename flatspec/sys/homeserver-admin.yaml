@@ -1,0 +1,106 @@
+--- # HomeboxFeature
+guid: 87a5e4a9-615f-4982-bc08-801015a2fa7a
+name: Homeserver Admin
+version: Rolling Update
+description:
+  content: |-
+    This component takes care of the administration of Homebox (this user interface).
+auto_import: true
+auto_update: true
+--- # HomeboxApp
+guid: 1bba89f4-cb2f-410c-938c-52717b82463e
+name: Homeserver Admin
+version: Rolling Update
+description:
+  content: |-
+    This component takes care of the administration of Homebox (this user interface).
+spec:
+  name: finderdirect/homeserver
+  label: latest
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: SYS_PURPLE
+  custom:
+    writable_temp: true
+  network_ports:
+    - id: 0
+      name: "Primary Communications"
+      description:
+        content: |-
+          This is the communication port used to administer Homebox.
+      port_number: 8080
+      protocol: "HTTP"
+      mandatory: false
+      multi: false
+      supported_network_types:
+        - "SUBNET"
+      hostname_suggestions:
+        - "homebox"
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          The hostname used to connect to the system installed Homebox host agent. This is the text before the '/' in
+          the location you can see when you navigate to https://setup.finderdirect.org (Ex: 192.168.1.22)
+      mandatory: true
+      user_override: false
+      key: HOST_AGENT_HOSTNAME
+      cvalue: "agentHostname"
+      secret: true
+    - id: 1
+      description:
+        content: |-
+          The host port number used to connect to the system installed Homebox host agent.
+      mandatory: true
+      user_override: false
+      key: HOST_AGENT_PORT
+      cvalue: "Nvl(agentPort, 1600)"
+      secret: true
+    - id: 2
+      mandatory: true
+      user_override: false
+      key: HOMESERVER_HOME
+      value: "/data"
+      secret: false
+    - id: 3
+      mandatory: true
+      user_override: false
+      key: HOMESERVER_CONFIG
+      value: "/data/homeserver.yaml"
+      secret: false
+    - id: 4
+      mandatory: true
+      user_override: false
+      key: KUBERNETES_MODE
+      value: "direct"
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          The storage location that Homebox stores its information database. This location should be somewhere secured
+      mandatory: true
+      user_override: false
+      symbolic_name: config
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{sys}/sys/homeserver/rel' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: ALWAYS
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          Jellyfin is only supported on AMD X64 or ARM 64 based hardware systems

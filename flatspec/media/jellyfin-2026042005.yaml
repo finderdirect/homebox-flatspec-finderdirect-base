@@ -1,0 +1,166 @@
+--- # HomeboxFeature
+guid: ca3d3249-35bb-4227-9f37-d550a0641314
+name: Jellyfin
+version: Rolling Update
+description:
+  content: |-
+    A media management and player which allows you to stream personal media like recorded TV shows to your personal
+    devices, such as a Phone, or computer.
+--- # HomeboxApp
+guid: d9f80ebd-2575-46b9-9796-86ddae13b231
+name: Jellyfin
+version: Rolling Update
+description:
+  content: |-
+    A media management and player which allows you to stream personal media like recorded TV shows to your personal
+    devices, such as a Phone, or computer.
+spec:
+  name: ghcr.io/jellyfin/jellyfin
+  label: 2026042005
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+  network_ports:
+    - id: 0
+      name: "Primary Communications"
+      description:
+        content: |-
+          This is the communication port used to communicate with Jellyfin from web browsers, and through apps. This will
+          need to be provided from an internet address if you plan to use Jellyfin outside of your private network.
+      port_number: 8096
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "jellyfin"
+        - "jellyfin-{instanceId}"
+        - "jf"
+        - "jf-{instanceId}"
+    - id: 1
+      name: "Jellyfin mDNS broadcast"
+      description:
+        content: |-
+          Jellyfin uses mDNS as a simple DNS alternative. Since Homebox uses its own real DNS, this is unnecessary
+      port_number: 7359
+      protocol: "UDP"
+      mandatory: false
+      multi: false
+      supported_network_types:
+        - "SUBNET"
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          Jellyfin needs to set this value to the domain name Jellyfin is using for its primary communications. Enter the
+          same Domain Name as you entered there. Eg. https://my-jellyfin.my-domain.com
+      mandatory: true
+      user_override: false
+      key: JELLYFIN_PublishedServerUrl
+      cvalue: "Concat('https://', NullFault(ports[0].instances[0].domainName))"
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location Jellyfin will store its system files
+      mandatory: true
+      user_override: false
+      symbolic_name: config
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/config' ]
+      read_only: false
+      container_path_mapping: '/config'
+      backup: ALWAYS
+      tainted_locations:
+        - storage_type_restriction: NFS
+          mandatory: true
+          description:
+            content: |-
+              Jellyfin keeps a SQLite database in this storage location, which performs very poorly on NFS
+        - storage_type_restriction: CIFS
+          mandatory: true
+          description:
+            content: |-
+              Jellyfin keeps a SQLite database in this storage location, which performs very poorly on Windows Network Shares
+    - id: 1
+      description:
+        content: |-
+          Location Jellyfin will store temporary files here. Its recommended to not make this temporary, as it can be hard
+          on processing / internet to constantly rebuild it. It shouldn't need to be backed up though.
+      mandatory: true
+      user_override: false
+      symbolic_name: cache
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/cache' ]
+      read_only: false
+      container_path_mapping: '/cache'
+      backup: OPTIONAL
+    - id: 2
+      description:
+        content: |-
+          Select the location where you store your movie files.
+      mandatory: false
+      user_override: true
+      symbolic_name: movies
+      multi: true
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '*{StorageRoots[Label=movies]}', '{userfiles}/movies' ]
+      read_only: true
+      container_path_mapping: '/movies{multiRef}'
+      backup: NEVER
+    - id: 3
+      description:
+        content: |-
+          Select the location where you store your TV show files.
+      mandatory: false
+      user_override: true
+      symbolic_name: shows
+      size_approximation: GBS
+      multi: true
+      system_auto: true
+      global_file_system_hints: [ '*{StorageRoots[Label=shows]}', '{userfiles}/shows' ]
+      read_only: true
+      container_path_mapping: '/shows{multiRef}'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          Jellyfin is only supported on AMD X64 or ARM 64 based hardware systems
+  direct_hardware:
+    - id: 0
+      mandatory: false
+      one_of:
+        - type: NVIDIA_GPU
+          variant: NVENC
+          pref: 1
+        - type: AMD_GPU
+          variant: VAAPI
+          pref: 2
+        - type: INTEL_GPU
+          variant: QSV
+          pref: 3
+      description:
+        content: |-
+          In order to transcode your files properly, you will need to have graphics cards / CPUs which support properly
+          support the video files you own. This selection allows Jellyfin to access this video hardware.

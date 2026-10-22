@@ -1,0 +1,137 @@
+--- # HomeboxFeature
+guid: 9572d65c-c198-4847-ad5c-50f2ff376859
+name: MaxIO
+version: Latest
+description:
+  content: |-
+    A file storage system which functions as an S3-like data storage and retrieval platform.
+    
+    This release is intended as a stand-alone object storage layer that can be used by Homebox, or your own inventions.
+    It is **not** recommended to use this MaxIO with multiple 
+    
+    This app functions much like other competing S3-like products such as Minio, but without many of the hostile license
+    which make Minio less desirable for individuals to use in their projects. This is **NOT** a complete S3-like
+    alternative and is missing many key features to a fully compliant impl.
+--- # HomeboxApp
+guid: 81628e3b-61e0-4253-aa57-6e4bd119b6be
+name: MaxIO
+version: Latest
+description:
+  content: |-
+    A file storage system which functions as an S3-like data storage and retrieval platform.
+    
+    This release is intended as a stand-alone object storage layer that can be used by Homebox, or your own inventions.
+    It is **not** recommended to use this MaxIO with multiple 
+    
+    This app functions much like other competing S3-like products such as Minio, but without many of the hostile license
+    which make Minio less desirable for individuals to use in their projects. This is **NOT** a complete S3-like
+    alternative and is missing many key features to a fully compliant impl.
+families:
+  - "5f6909ae-6137-4b43-b841-adb709d33365" # S3-link
+spec:
+  name: ghcr.io/coollabsio/maxio
+  label: latest
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+  network_ports:
+    - id: 0
+      name: "S3"
+      description:
+        content: |-
+          This is the communication port used to make S3 communication possible.
+      port_number: 9000
+      protocol: "HTTP"
+      mandatory: false
+      multi: true
+      remappable: true
+      advanced_user_management:
+        # S3 access is driven by the service itself, and generally relies on users having direct access as provided
+        # through third party apps
+        mode: FORBIDDEN
+      network_restrictions:
+        INTERNET: [ '/ui' ]
+      supported_network_types:
+        - "SUBNET"
+        - "INTERNET"
+      hostname_suggestions:
+        - "data"
+        - "data-{instanceId}"
+        - "objects"
+        - "objects-{instanceId}"
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          This is the API access key used to interact with this Maxio service from other applications
+      mandatory: true
+      user_override: false
+      key: MAXIO_ACCESS_KEY
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'access_key', '{"style":"AL_ALNUM_LOWER", "length":20}')
+      secret: true
+    - id: 1
+      description:
+        content: |-
+          This is the API access secret used to interact with this Maxio service from other applications
+      mandatory: true
+      user_override: false
+      key: MAXIO_SECRET_KEY
+      cvalue: |-
+        CreateAppInstanceSecret(appInstanceId, 'secret_key', '{"style":"AL_ALNUM_LOWER", "length":20}')
+      secret: true
+    - id: 2
+      description:
+        content: |-
+          This is the content region this app will be associated with. For home networking, this isn't terribly useful
+          so the default `us-east-1` is generally fine.
+      key: MAXIO_REGION
+      value: us-east-1
+      mandatory: false
+      user_override: true
+      secret: false
+    - id: 3
+      description:
+        content: |-
+          This is a list of *data buckets* that Maxio will create automatically when you start. Normally apps with the
+          right permissions create their own buckets.
+          
+          Declare your buckets as a comma separated list like: `bucket1,bucket2,bucket3`
+      key: MAXIO_DEFAULT_BUCKETS
+      mandatory: false
+      user_override: true
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location Maxio will store its data files. This includes all data which is put into Maxio, which depending on
+          your use case, can he huge. Make sure there's enough room on the target location to accommodate this large
+          volume of data if you are planning to make use of lots of resources (images, video, large documents).
+      mandatory: true
+      user_override: true
+      symbolic_name: data
+      multi: false
+      size_approximation: TBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: OPTIONAL
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems
