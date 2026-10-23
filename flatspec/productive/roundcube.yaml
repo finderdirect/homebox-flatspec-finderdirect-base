@@ -1,0 +1,212 @@
+--- # HomeboxFeature
+guid: 7daf3365-139a-4d01-ad25-b0211f1e4805
+name: Roundcube
+version: Rolling Latest
+description:
+  content: |-
+    A webmail suite which allows you to send and receive Email via a web interface.
+--- # HomeboxApp
+guid: 73f85ede-619d-4550-b234-d6c825bfc612
+name: Roundcube
+version: Rolling Latest
+description:
+  content: |-
+    A webmail suite which allows you to send and receive Email via a web interface.
+spec:
+  name: roundcube/roundcubemail
+  label: 1.7.5-apache
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+  functions:
+    - id: 0
+      phases: [ BEFORE_CONFIGURE, CONFIGURE_FOLLOW ]
+      mandatory: true
+      cvalue: "Set('selected_postgres', SelectRdbmsByAppInstanceId(dep[0].appInstanceId, appInstanceId, 0))"
+  network_ports:
+    - id: 0
+      name: "Web Site"
+      description:
+        content: |-
+          This is the communications port used to reach Roundcube for web interactivity.
+      port_number: 80
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "webmail"
+        - "webmail-{instanceId}"
+  environment_variables:
+    - id: 0
+      key: ROUNDCUBEMAIL_DEFAULT_HOST
+      description:
+        content: |-
+          This is the mail server address of your email server. This server should support IMAP(s) protocol to connect
+          and interact with this email client. If using STARTTLS, use tls:// ahead of the server address, and
+          if using SSL/TLS, use ssl:// ahead of the server address.
+      mandatory: true
+      user_override: true
+      secret: false
+    - id: 1
+      key: ROUNDCUBEMAIL_DB_USER
+      cvalue: "selected_postgres.userName"
+      description:
+        content: |-
+          This is the primary database that is configured for postgres. It will likely not be used by any apps directly, but
+          will facilitate the creation of the "primary" maintenance user who will be able to see all other app's databases
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 2
+      key: ROUNDCUBEMAIL_DB_PASSWORD
+      cvalue: "selected_postgres.password"
+      description:
+        content: |-
+          This is the primary database that is configured for postgres. It will likely not be used by any apps directly, but
+          will facilitate the creation of the "primary" maintenance user who will be able to see all other app's databases
+      mandatory: true
+      user_override: false
+      secret: true
+    - id: 3
+      key: ROUNDCUBEMAIL_DB_NAME
+      cvalue: "selected_postgres.schema"
+      description:
+        content: |-
+          The PostgreSQL database (schema) that we'll use to store data.
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 4
+      key: ROUNDCUBEMAIL_DB_PORT
+      cvalue: "selected_postgres.port"
+      description:
+        content: |-
+          The network port we can reach PostgreSQL.
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 5
+      key: ROUNDCUBEMAIL_DB_HOST
+      cvalue: "selected_postgres.hostname"
+      description:
+        content: |-
+          The network hostname we can reach PostgreSQL.
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 6
+      key: ROUNDCUBEMAIL_DB_TYPE
+      value: "pgsql"
+      description:
+        content: |-
+          The type of database to use with Joplin. This Joplin release relies on PostgreSQL.
+      mandatory: true
+      user_override: false
+      secret: false
+    - id: 7
+      key: ROUNDCUBEMAIL_DEFAULT_PORT
+      value: "993"
+      description:
+        content: |-
+          The port number of the IMAP connection
+      mandatory: true
+      user_override: true
+      secret: false
+    - id: 8
+      key: ROUNDCUBEMAIL_USERNAME_DOMAIN
+      description:
+        content: |-
+          This is the default user domain name. If you have a single login domain for all users in the IMAP server, add
+          the domain here so that a user can login as jdoe instead of jdoe@mydomain.com
+      mandatory: false
+      user_override: true
+      secret: false
+    - id: 9
+      key: ROUNDCUBEMAIL_SMTP_SERVER
+      description:
+        content: |-
+          This is the server address of the SMTP server. If using STARTTLS, use tls:// ahead of the server address, and
+          if using SSL/TLS, use ssl:// ahead of the server address.
+      mandatory: false
+      user_override: true
+      secret: false
+    - id: 10
+      key: ROUNDCUBEMAIL_SMTP_PORT
+      description:
+        content: |-
+          This is the SMTP server's port to connect with. Normally, SMTP servers use 465 for SSL and 587 for STARTTLS
+          connections.
+      mandatory: false
+      user_override: true
+      secret: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          The configuration directory for Roundcube files which aren't normally stored in a database.
+      mandatory: true
+      user_override: false
+      symbolic_name: config
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/config' ]
+      read_only: false
+      container_path_mapping: '/var/roundcube/config'
+      backup: ALWAYS
+    - id: 1
+      description:
+        content: |-
+          The data file directory for Roundcube.
+      mandatory: true
+      user_override: false
+      symbolic_name: html_files
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/html_files' ]
+      read_only: false
+      container_path_mapping: '/var/www/html'
+      backup: ALWAYS
+    - id: 2
+      description:
+        content: |-
+          Misc files for Running Roundcube
+      mandatory: true
+      user_override: false
+      symbolic_name: run_files
+      multi: false
+      size_approximation: GBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/run_files' ]
+      read_only: false
+      container_path_mapping: '/var/run'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox release supports AMD64 and ARM64
+  dependencies:
+    - id: 0
+      family: "1d26d19e-f4ec-4f15-8f46-f4b1f1f4c35f" # PostgreSQL
+      mandatory: true
+      user_override: true
+      description:
+        content: |-
+          This Roundcube release needs a PostgreSQL database to store your data.

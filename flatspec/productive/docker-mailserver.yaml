@@ -538,7 +538,7 @@ spec:
       custom:
         uid: 200
         gid: 200
-        chmod: 0664
+        chmod: 0777
       backup: NEVER
   hardware_requirements:
     - mandatory: true

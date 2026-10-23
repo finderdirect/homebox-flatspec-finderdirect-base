@@ -98,6 +98,22 @@ spec:
       read_only: false
       container_path_mapping: '/var/run/mysqld'
       backup: NEVER
+    - id: 2
+      description:
+        content: |-
+          Location MySQL will store its custom startup files
+      mandatory: true
+      user_override: false
+      symbolic_name: config
+      multi: false
+      custom:
+        chmod: 0700
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/config' ]
+      read_only: false
+      container_path_mapping: '/etc/mysql/conf.d'
+      backup: ALWAYS
   hardware_requirements:
     - mandatory: true
       one_of:
