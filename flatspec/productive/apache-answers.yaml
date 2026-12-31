@@ -2,6 +2,7 @@
 guid: d53658f2-3e8d-4969-a078-d2abe625589d
 name: Apache Answers
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     Create a Q&A or product support web site in seconds using Apache Answer.

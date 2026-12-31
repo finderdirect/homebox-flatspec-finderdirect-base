@@ -2,6 +2,7 @@
 guid: fd6338ac-abe4-4fec-b522-c79c3ae27655
 name: Homebox App Family Support
 version: 1
+distributor: finderdirect
 description:
   content: |-
     Some Homebox apps need to communicate with other programs to function. This feature is a standard list of app

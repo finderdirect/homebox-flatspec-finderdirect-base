@@ -2,6 +2,7 @@
 guid: 5ccf4928-c56a-4adb-a67f-e3f534f800b0
 name: qBittorrent
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     A BitTorrent client. This app allows for online distributed files to be shared using the BitTorrent protocol.
@@ -189,3 +190,17 @@ spec:
       description:
         content: |-
           This Homebox app is only supported on AMD X64 or ARM 64 based hardware systems
+  trailer:
+    content: |-
+      qBittorrent doesn't give a nice way to set your password automatically, so in order to first log into this app,
+      you'll need to read the password from the "app logs" for this app.
+      
+      When you look into your app logs, you should see some text that looks like this:
+      
+      ```
+      The WebUI administrator username is: admin
+      The WebUI administrator password was not set. A temporary password is provided for this session: ABCD4321
+      ```
+      
+      When you first log into the application, use these credentials. You're welcome to change these later in the app
+      itself, as they are not managed by Homebox.

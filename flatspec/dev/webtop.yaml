@@ -2,6 +2,7 @@
 guid: 8f1e8045-e8b0-42c1-ac08-f04455782364
 name: Webtop
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     **Advanced Operators Only** This app has the ability to cause great harm to your Homebox if used poorly. Please only

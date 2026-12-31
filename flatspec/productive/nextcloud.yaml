@@ -2,6 +2,7 @@
 guid: 07b8e168-bbab-4958-aa0e-b19fbe061c68
 name: NextCloud
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     A suite of a bunch of related internet and cloud services hosted under the NextCloud banner. This is the core

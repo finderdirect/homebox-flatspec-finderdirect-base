@@ -2,6 +2,7 @@
 guid: 9572d65c-c198-4847-ad5c-50f2ff376859
 name: MaxIO
 version: Latest
+distributor: finderdirect
 description:
   content: |-
     A file storage system which functions as an S3-like data storage and retrieval platform.

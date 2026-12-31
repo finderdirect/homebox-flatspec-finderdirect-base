@@ -1,0 +1,75 @@
+--- # HomeboxFeature
+guid: dec510d0-84d4-4660-9b47-e11399742770
+name: Homebox Wizards - Staging
+version: 1
+distributor: finderdirect
+description:
+  content: |-
+    Homebox Wizards for managing Temporary Homebox Admin
+auto_import: true
+auto_update: true
+--- # HomeboxWizard
+guid: 4a7e6c8f-9b75-4235-a563-2b0b3b832391
+description:
+  content: Stop Temporary Homebox Admin
+scopes:
+  - app_instance_r
+  - k8s_lifecycle_rw
+  - k8s_scale_unlimited
+steps:
+  - guid: 7488dfaa-1251-4db8-a53a-acccfbdbc86e
+    description:
+      content: Stop Temporary Homebox Admin
+    layout:
+      markdown:
+        content: |-
+          The temporary Homebox Admin service "homeserver-stage" is no longer needed and uses resources that aren't
+          needed.
+          
+          ${stopButton}
+    validation:
+      - Not(K8sStarted('sys-homeserver', 'homeserver-stage'))
+    components:
+      stopButton:
+        type: input-button
+        icon: stop-fill
+        label:
+          content: Stop
+        validation:
+          - K8sStarted('sys-homeserver', 'homeserver-stage')
+        on_submit:
+          - expr: |-
+              K8sScaleApp('sys-homeserver', 'homeserver-stage', '0');
+--- # HomeboxWizard
+guid: ed77f5d9-91f4-4d7e-b0a3-23b49f88b892
+description:
+  content: Start Temporary Homebox Admin
+scopes:
+  - app_instance_r
+  - k8s_lifecycle_rw
+  - k8s_scale_unlimited
+steps:
+  - guid: 6b84485a-bc62-4ec0-b775-26c89a4e9248
+    description:
+      content: Start Homeserver Staging
+    layout:
+      markdown:
+        content: |-
+          In order to re-configure or fix Homeserver Admin, we need to start Homeserver Admin Staging.
+          This should **not** be started for any other reason. Starting Homeserver Admin Stage can allow unauthorized
+          access to your homebox. You should only proceed if when strictly necessary to update system locations, and
+          to fix homebox functionality.
+          
+          ${startButton}
+    validation:
+      - K8sStarted('sys-homeserver', 'homeserver-stage')
+    components:
+      startButton:
+        type: input-button
+        label:
+          content: Start
+        validation:
+          - Not(K8sStarted('sys-homeserver', 'homeserver-stage'))
+        on_submit:
+          - expr: |-
+              K8sScaleApp('sys-homeserver', 'homeserver-stage', '1');

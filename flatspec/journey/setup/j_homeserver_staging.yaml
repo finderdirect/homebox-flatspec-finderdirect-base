@@ -1,0 +1,64 @@
+--- # HomeboxFeature
+guid: c1e506c6-b2be-43ca-8356-c0679cd87a51
+name: Homebox Setup Journeys
+version: 1
+distributor: finderdirect
+description:
+  content: |-
+    This suite of journeys helps you walk through the Homebox setup process. These tools are essential to the
+    functionality of Homebox.
+auto_import: true
+auto_update: true
+--- # HomeboxJourney
+guid: 3ccf7d45-3d89-41d7-843c-fa2adefdb6c2
+short_description:
+  content: |-
+    Stop Homebox Admin Staging
+description:
+  content: |-
+    Homebox runs a temporary Homebox Administrator when you're updating a small set of important settings, like
+    changing your system storage location. After these changes are made, Homebox Staging should be turned off as soon as
+    possible. Leaving the app running forever can allow hackers to damage your Homebox.
+exclusivity: MULTI_EXCLUSIVE
+order: 10
+duration_minutes: 1
+creation_triggers:
+  - |- 
+      And(
+        Not(JourneyStarted('3ccf7d45-3d89-41d7-843c-fa2adefdb6c2')),
+        K8sStarted('sys-homeserver', 'homeserver-stage'),
+      )
+steps:
+  - id: 0
+    order: 101
+    short_description:
+      content: |-
+        Stop Homebox Admin Staging
+    description:
+      content: |-
+        Stop Homebox Admin Staging
+    task:
+      template_wizard: 4a7e6c8f-9b75-4235-a563-2b0b3b832391
+--- # HomeboxJourney
+guid: 686fb87f-952b-448a-b4a8-66c55c2417f1
+short_description:
+  content: |-
+    Start Homebox Admin Staging
+description:
+  content: |-
+    Start running the temporary administration tool. This is needed when updating the Homeserver installation location
+    only. _This service should *not* be started under normal circumstances._
+exclusivity: MULTI_EXCLUSIVE
+order: 999
+duration_minutes: 1
+steps:
+  - id: 0
+    order: 101
+    short_description:
+      content: |-
+        Start Homebox Admin Temporary
+    description:
+      content: |-
+        Start Homebox Admin Temporary
+    task:
+      template_wizard: ed77f5d9-91f4-4d7e-b0a3-23b49f88b892

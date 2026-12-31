@@ -2,6 +2,7 @@
 guid: 0c986644-bb73-44d1-b952-32343f4525bc
 name: Cloudflare Tunnel
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     Allow Cloudflare to tunnel traffic from their managed domains directly into internal services without needing a VPN,

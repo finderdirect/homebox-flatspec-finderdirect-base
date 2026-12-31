@@ -2,6 +2,7 @@
 guid: bd3c101e-69a1-465a-a087-e63acae7e1d0
 name: Homebox Core Entities
 version: 1
+distributor: finderdirect
 description:
   content: |-
     This set features applies some baseline rules around authorization that all repositories should reference for

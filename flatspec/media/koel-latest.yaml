@@ -2,6 +2,7 @@
 guid: 1812b4de-76bf-4689-bec3-81e03221bc57
 name: Koel
 version: Latest
+distributor: finderdirect
 description:
   content: |-
     Koel is a music streaming app with a web interface, as well as optional support for mobile apps.

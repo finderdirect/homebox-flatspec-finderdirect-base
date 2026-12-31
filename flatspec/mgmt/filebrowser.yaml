@@ -2,6 +2,7 @@
 guid: fc9e4f0e-4ea4-43ae-af5d-36a8092002cd
 name: Filebrowser
 version: Rolling Update
+distributor: finderdirect
 description:
   content: |-
     A file browser that allows you to share files with authenticated users. This app uses its own user database, and

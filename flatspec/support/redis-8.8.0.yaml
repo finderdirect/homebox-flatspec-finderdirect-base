@@ -2,6 +2,7 @@
 guid: 6347d5d5-0fda-4e5d-a0ea-612eb5f49965
 name: Redis
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     Redis is an app designed to speed up other apps by making temporarily data available to store and retrieve quickly.

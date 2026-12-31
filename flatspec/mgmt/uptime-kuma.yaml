@@ -2,6 +2,7 @@
 guid: 4ef1c203-3c9b-4bf2-bad1-d7f56e6d4bb3
 name: Uptime Kuma
 version: Latest
+distributor: finderdirect
 description:
   content: |-
     This app keeps track of your running apps, services, and supporting network infrastructure so that you can be

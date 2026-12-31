@@ -2,6 +2,7 @@
 guid: 87a5e4a9-615f-4982-bc08-801015a2fa7a
 name: Homeserver Admin
 version: Rolling Update
+distributor: finderdirect
 description:
   content: |-
     This component takes care of the administration of Homebox (this user interface).

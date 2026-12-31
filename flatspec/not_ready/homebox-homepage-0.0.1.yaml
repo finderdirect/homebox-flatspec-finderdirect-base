@@ -2,6 +2,7 @@
 guid: 40271f3c-be28-4488-96d0-f21aff91861d
 name: Homebox Homepage
 version: latest
+distributor: finderdirect
 description:
   content: |-
     Homepage for *your* Internet.

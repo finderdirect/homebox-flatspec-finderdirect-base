@@ -6,9 +6,11 @@ sub:
   - db
   - dev
   - journey
+  - functions
   - media
   - mgmt
   - productive
+  - security
   - support
   - sys
 cache_key: null

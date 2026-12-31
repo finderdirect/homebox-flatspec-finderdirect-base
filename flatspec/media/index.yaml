@@ -4,5 +4,8 @@ imports:
   - koel-latest.yaml
   - cap.yaml
   - cbwebreader.yaml
+  - kavita.yaml
+  - audiobookshelf.yaml
+  - ubooquity.yaml
 sub: [ ]
 cache_key: null

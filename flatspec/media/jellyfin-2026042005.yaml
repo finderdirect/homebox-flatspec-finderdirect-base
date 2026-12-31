@@ -2,6 +2,7 @@
 guid: ca3d3249-35bb-4227-9f37-d550a0641314
 name: Jellyfin
 version: Rolling Update
+distributor: finderdirect
 description:
   content: |-
     A media management and player which allows you to stream personal media like recorded TV shows to your personal
@@ -16,7 +17,7 @@ description:
     devices, such as a Phone, or computer.
 spec:
   name: ghcr.io/jellyfin/jellyfin
-  label: 2026042005
+  label: 2026122112
   release: 'fd0'
   security:
     security_bypass: true

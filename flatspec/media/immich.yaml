@@ -2,6 +2,7 @@
 guid: a728727d-ea3d-4769-ad16-03074e5bc36f
 name: Immich
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     A photo management, storage, and sharing platform for hosting your own photos and videos for families, friends, or the
@@ -20,7 +21,7 @@ description:
     This release may get version updates automatically applied once tested as upgrade compatible.
 spec:
   name: ghcr.io/immich-app/immich-server
-  label: v3.1.0
+  label: v3.4.2
   release: 'fd0'
   security:
     security_bypass: true

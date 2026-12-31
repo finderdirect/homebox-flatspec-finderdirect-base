@@ -2,6 +2,7 @@
 guid: 963a49f4-1bca-4fe6-a59d-ffb036335f87
 name: Homebox PostgreSQL 18 Utilities
 version: 1
+distributor: finderdirect
 description:
   content: |-
     Tools needed to automatically configure PostgreSQL

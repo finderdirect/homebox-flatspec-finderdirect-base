@@ -2,6 +2,7 @@
 guid: 413b1bdb-aa3b-4ab2-8845-e99ed3c24acc
 name: Docker Mailserver
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     A set of services designed to give you complete control of your email for a given domain(s). All features supplied
@@ -28,7 +29,7 @@ description:
     you'll need to do afterwards in order to have a fully functional email setup.
 spec:
   name: mailserver/docker-mailserver
-  label: 16.0.1
+  label: 17.0.0
   release: 'fd0'
   security:
     security_bypass: true

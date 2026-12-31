@@ -2,6 +2,7 @@
 guid: 06e24759-a28d-4126-97c2-6d2cba08e8b4
 name: Joplin
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     Joplin is a note taking app which has many integrations. This release uses PostgreSQL to store its storage content.

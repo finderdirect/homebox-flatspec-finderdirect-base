@@ -2,6 +2,7 @@
 guid: e7507b51-da78-4e81-b63d-93a5c5b1f915
 name: Homebox MySQL 9.x Utilities
 version: 1
+distributor: finderdirect
 description:
   content: |-
     Tools needed to automatically configure MySQL

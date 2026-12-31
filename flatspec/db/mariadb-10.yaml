@@ -2,6 +2,7 @@
 guid: 127b9987-6f8f-4cd6-8b39-1121e87699e2
 name: MariaDB
 version: 10-ubi
+distributor: finderdirect
 description:
   content: |-
     A standalone database which is used by other apps to store important app data.

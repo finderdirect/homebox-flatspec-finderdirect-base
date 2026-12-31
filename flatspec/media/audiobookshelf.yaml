@@ -1,0 +1,133 @@
+--- # HomeboxFeature
+guid: 85a344b2-9822-497c-97ab-29320d442704
+name: Audiobookshelf
+version: Rolling Latest
+distributor: finderdirect
+description:
+  content: |-
+    Listen to Audiobooks and Podcasts in a convenient Web application, or via dedicated Android/IOS applications.
+--- # HomeboxApp
+guid: de9fe86c-79dc-4270-b871-779a516323ad
+name: Audiobookshelf
+version: Rolling Latest
+description:
+  content: |-
+    Listen to Audiobooks and Podcasts in a convenient Web application, or via dedicated Android/IOS applications.
+spec:
+  name: advplyr/audiobookshelf
+  label: 3.0.1
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_root: true
+  network_ports:
+    - id: 0
+      name: "Primary Communications"
+      description:
+        content: |-
+          This is the communication port used to communicate with Audiobookshelf. If you want to listen to your
+          audiobooks outside of your home, you'll need to use an internet enabled domain.
+      port_number: 80
+      protocol: "HTTP"
+      hostname_suggestions:
+        - "audiobookshelf"
+        - "bookshelf"
+        - "podcaster"
+      mandatory: true
+      multi: false
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          Timezone - Determines which time zone you prefer to be seen in the app
+      key: TZ
+      mandatory: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default',Env('TZ'));TimezoneMap()"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location where Audiobookshelf stores its own configuration information.
+      mandatory: true
+      user_override: false
+      symbolic_name: config
+      multi: false
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/config' ]
+      read_only: false
+      container_path_mapping: '/config'
+      backup: ALWAYS
+      tainted_locations:
+        - storage_type_restriction: NFS
+          mandatory: true
+          description:
+            content: |-
+              Audiobookshelf keeps a SQLite database in this storage location, which performs very poorly on NFS
+        - storage_type_restriction: CIFS
+          mandatory: true
+          description:
+            content: |-
+              Audiobookshelf keeps a SQLite database in this storage location, which performs very poorly on Windows Network Shares
+    - id: 1
+      description:
+        content: |-
+          Location where Audiobookshelf stores its own information about audiobooks and podcasts.
+      mandatory: true
+      user_override: false
+      symbolic_name: metadata
+      multi: false
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/metadata' ]
+      read_only: false
+      container_path_mapping: '/metadata'
+      backup: ALWAYS
+    - id: 2
+      description:
+        content: |-
+          Audiobook Storage Location.
+          Audiobooks need to be stored in a format consistent with the following scheme:
+          
+          `{Author}/{Series}/{Book}` or `{Author}/{Book}`
+          [Source](https://audiobookshelf.org/docs/documentation/libraries/book-library/directory-structure)
+      mandatory: false
+      user_override: true
+      symbolic_name: audiobooks
+      multi: false
+      size_approximation: GBS
+      system_auto: false
+      read_only: true
+      container_path_mapping: '/audiobooks'
+      backup: NEVER
+    - id: 3
+      description:
+        content: |-
+          Podcast storage location.
+      mandatory: false
+      user_override: true
+      symbolic_name: podcasts
+      multi: false
+      size_approximation: GBS
+      system_auto: false
+      read_only: false
+      container_path_mapping: '/podcasts'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox release supports AMD64 and ARM64

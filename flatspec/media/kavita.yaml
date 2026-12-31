@@ -1,0 +1,133 @@
+--- # HomeboxFeature
+guid: f2f90c15-1b20-445c-b31a-a8fec3589cc5
+name: Kavita
+version: Rolling Update
+distributor: finderdirect
+description:
+  content: |-
+    An ebook and comic reader which uses self-hosted epub & CBX file backups as a source
+--- # HomeboxApp
+guid: 2550151b-f238-4216-9c67-9a6eb61752ea
+name: Kavita
+version: Rolling Update
+description:
+  content: |-
+    An ebook and comic reader which uses self-hosted epub & CBX file backups as a source
+spec:
+  name: lscr.io/linuxserver/kavita
+  label: 0.9.1
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+    override_security_context:
+      runAsUser: 0
+      runAsGroup: 0
+      runAsNonRoot: false
+      readOnlyRootFilesystem: false
+      allowPrivilegeEscalation: true
+  custom:
+    writable_temp: true
+    writable_root: true
+    custom_uid: 0
+    custom_gid: 0
+  network_ports:
+    - id: 0
+      name: "Web Viewer"
+      description:
+        content: |-
+          This is the communication port used to view the media from.
+      port_number: 5000
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "comics"
+        - "comics-{instanceId}"
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          The user account of the application
+      mandatory: true
+      user_override: false
+      key: PUID
+      value: "0"
+      secret: false
+    - id: 1
+      description:
+        content: |-
+          The user group of the application
+      mandatory: true
+      user_override: false
+      key: PGID
+      value: "0"
+      secret: false
+    - id: 2
+      description:
+        content: |-
+          Timezone - Determines which time zone you prefer to be seen in the app
+      key: TZ
+      mandatory: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default',Env('TZ'));TimezoneMap()"
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location Kavita will store its system files
+      mandatory: true
+      user_override: false
+      symbolic_name: config
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/config' ]
+      read_only: false
+      container_path_mapping: '/config'
+      backup: ALWAYS
+    - id: 1
+      description:
+        content: |-
+          The location that you put your comic files to be read
+      mandatory: true
+      user_override: true
+      symbolic_name: comics
+      multi: false
+      size_approximation: GBS
+      system_auto: false
+      read_only: true
+      container_path_mapping: '/data'
+      backup: NEVER
+    - id: 2
+      description:
+        content: |-
+          Temporary data location
+      mandatory: true
+      user_override: false
+      symbolic_name: run
+      multi: false
+      size_approximation: KBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/run' ]
+      read_only: false
+      container_path_mapping: '/run'
+      backup: NEVER
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems

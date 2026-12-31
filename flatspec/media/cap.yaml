@@ -3,6 +3,7 @@
 guid: f8d41539-3963-4141-98ae-16dd1ba6d3fc
 name: Cap
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     Cap allows you to create pre-recorded videos of camera or desktop content with just a modern web browser. The files

@@ -1,0 +1,53 @@
+--- # HomeboxFeature
+guid: ab55df1e-f703-40ed-af43-a833bc6261c6
+name: AAA Test
+version: Rolling Latest
+distributor: finderdirect
+description:
+  content: |-
+    This is a test
+--- # HomeboxApp
+guid: 8a77b00b-c444-4ed8-87f7-42b2c544ec5e
+name: AAA Test
+version: Rolling Latest
+description:
+  content: |-
+    This is a test
+spec:
+  name: busybox
+  label: latest
+  release: 'fd0'
+  network_ports:
+    - id: 0
+      name: "Web Port"
+      description:
+        content: |-
+          This is the communication port used to interact with this app using a web browser.
+      port_number: 8080
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "SUBNET"
+  environment_variables:
+    - id: 0
+      key: TEST_ARG
+      cvalue: "Concat('support@', DomainZoneName(ports[0].instances[0].domainZoneId))"
+      mandatory: true
+      user_override: false
+      secret: false
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This Homebox app is only supported on AMD X64 or ARM 64 based hardware systems

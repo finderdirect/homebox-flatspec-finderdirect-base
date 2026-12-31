@@ -1,10 +1,11 @@
 --- # HomeboxFeature
 guid: bd03fbf4-acb9-45c4-8e53-a416e76abd37
-name: Homebox Setup Networks
+name: Homebox Network Setup
 version: 1
+distributor: finderdirect
 description:
   content: |-
-    The list of journeys a user will take on their initial network setup process
+    The journeys and jobs to help assist setup Homebox networking in various supported configurations
 auto_import: true
 auto_update: true
 --- # HomeboxJourney
@@ -60,3 +61,381 @@ steps:
         distributor: finderdirect
         name: ConfigureCertificateProviders
         version: 1
+--- # HomeboxJob
+guid: 51cca0a7-8db2-4d77-bbe1-0ab907a5aeae
+distributor: "finderdirect"
+name: "ConfigureSupportedNetworkTypes"
+version: 1
+spec:
+  wizard_template: 6c66f909-cad6-4ad6-a20c-642cde7f8f9b
+--- # HomeboxWizard
+guid: 6c66f909-cad6-4ad6-a20c-642cde7f8f9b
+description:
+  content: Supported Network Types
+scopes:
+  - network_rw
+  - app_r
+  - app_instance_r
+  - state_iso_rw
+steps:
+  - guid: e9669879-4c3f-426e-aeaf-ea2e29476bdd
+    description:
+      content: Configure Homebox Network
+    layout:
+      markdown:
+        content: |-
+          
+          ## Setup Networking
+          
+          - ${privateNetworkButton}
+          - ${internetButton}
+    validation:
+      - |-
+        And(
+          Has('network', 'type', 'SUBNET'),
+          Has('network', 'type', 'INTERNET')
+        )
+    components:
+      privateNetworkButton:
+        type: input-button
+        label:
+          content: Setup Private Networks
+        validation:
+          - "Not(Has('network', 'type', 'SUBNET'))"
+        on_submit:
+          - expr: "JumpToPage('201b0e3d-c62d-4c97-80a1-629ee5c092c0')"
+      internetButton:
+        type: input-button
+        label:
+          content: Setup Internet
+        validation:
+          - "Not(Has('network', 'type', 'INTERNET'))"
+        on_submit:
+          - expr: "JumpToPage('dedee4dd-11f3-4fd0-a796-1c5d9f6e65d9')"
+--- # HomeboxWizardStep
+guid: dedee4dd-11f3-4fd0-a796-1c5d9f6e65d9
+description:
+  content: "Configure Internet"
+validation:
+  - false
+layout:
+  markdown:
+    content: |-
+      Here we will include some internet based stuff!
+components:
+  input3:
+    type: text
+    # myInput should still be populated because pages automatically share context
+    init: myInput2
+--- # HomeboxWizardStep
+guid: 201b0e3d-c62d-4c97-80a1-629ee5c092c0
+description:
+  content: "Configure Private Networks"
+validation:
+  - false
+layout:
+  markdown:
+    content: |-
+      Here we will include some private network based stuff!
+components:
+  input3:
+    type: text
+    # myInput should still be populated because pages automatically share context
+    init: myInput2
+--- # HomeboxJob
+guid: baa4b3d0-8449-4517-a837-2330121b29c3
+distributor: "finderdirect"
+name: "ConfigureNetworkNames"
+version: 1
+spec:
+  wizard_template: df1c7528-2b3e-41e0-afcb-0f8abf2b8f54
+--- # HomeboxWizard
+guid: df1c7528-2b3e-41e0-afcb-0f8abf2b8f54
+description:
+  content: Network Names
+scopes:
+  - domain_zone_rw
+  - domain_name_rw
+  - state_iso_rw
+steps:
+  - guid: 10d6e551-4877-4328-b900-b3f14f57455d
+    description:
+      content: Configure Network Names
+    layout:
+      markdown:
+        content: |-
+          ## Setup a network domain name
+          
+          Domain names allow Homebox to reach your computers.
+          
+          - ${privateNetworkButton}
+          - ${internetButton}
+    validation:
+      - |-
+        And(
+          Has('domainZone', 'bound_network', GetMatching('network', 'id', 'type', 'SUBNET')),
+          Has('domainZone', 'bound_network', GetMatching('network', 'id', 'type', 'INTERNET'))
+        )
+    components:
+      privateNetworkButton:
+        type: input-button
+        label:
+          content: Setup Private Networks
+        validation:
+          - "Not(Has('domainZone', 'bound_network', GetMatching('network', 'id', 'type', 'SUBNET')))"
+        on_submit:
+          - expr: "JumpToPage('35d4bd87-2001-4768-b19b-9299f378df80')"
+      internetButton:
+        type: input-button
+        label:
+          content: Setup Internet
+        validation:
+          - "Not(Has('domainZone', 'bound_network', GetMatching('network', 'id', 'type', 'INTERNET')))"
+        on_submit:
+          - expr: "JumpToPage('ba06415b-d2eb-492b-994c-c6f2f9d169cd')"
+--- # HomeboxWizardStep
+guid: 35d4bd87-2001-4768-b19b-9299f378df80
+description:
+  content: "Private Network Domain Names"
+validation:
+  - false
+layout:
+  markdown:
+    content: |-
+      
+      ## :bulb: Add a private network domain name
+      
+      - ${freeDomainButton} -- Start with a new temporary domain. Your domain name is attached to your internet address.
+      As long as your ISP gives you a permanent internet address, you can use this indefinitely. 
+      - ${registeredDomainButton} -- 
+      - ${customDomainButton} -- If you've already registered your own domain name, you can use it 
+
+components:
+  freeDomainButton:
+    type: input-button
+  registeredDomainButton:
+    type: input-button
+  customDomainButton:
+    type: input-button
+--- # HomeboxWizardStep
+guid: ba06415b-d2eb-492b-994c-c6f2f9d169cd
+description:
+  content: "Internet Domain Names"
+validation:
+  - false
+layout:
+  markdown:
+    content: |-
+      ## :lightbulb: Add an internet domain name
+      
+      Internet domains are well known web site names people use to reach your apps. If you want to provide an app to the
+      internet, you will need an internet
+      
+      <div class="container">
+      <div class="row">
+      <div class="col">
+      
+      </div>
+      </div>
+      </div>
+      
+      <div class="container">
+      <div class="row">
+      <div class="col">
+      ${freeDomainButton} (finderdirect.org)
+      </div>
+      </div>
+      <div class="row p-1 ps-4">
+      <div class="col">
+      <p>Start with a new temporary domain if you aren't sure what use. Your domain name is attached
+      to your internet address. As long as your internet provider gives you a permanent internet address, you can
+      use this indefinitely. You never need to register or pay to use this option.</p>
+      
+      <div class="p-1 ps-2"><i><b>Note</b>: This option may not work correctly if your ISP blocks web sites</i></div>
+      </div>
+      </div>
+      <div class="row">
+      <div class="col">
+      ${registeredDomainButton} :key: (finderdirect.org)
+      </div>
+      </div>
+      <div class="row p-1 ps-4">
+      <div class="col">
+      <p>Create a new domain name using a Finderdirect domain, like: <code>myowndomain.homebox.direct</code>.</p>
+      
+      <div class="ps-2"><i><b>Future</b>: This feature is not yet available</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option may not work correctly if your ISP blocks web sites</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option requires a FinderDirect account</i></div>
+      </div>
+      </div>
+      <div class="row">
+      <div class="col">
+      ${dyndnsButton} :key: :globe: :sign-yield:
+      </div>
+      </div>
+      <div class="row p-1 ps-4">
+      <div class="col">
+      <p>Use an internet dynamic domain service such as noip.com / dyn.com.</p>
+      
+      <div class="ps-2"><i><b>Future</b>: This feature is not yet available</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option may not work correctly if your ISP blocks web sites</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option requires a third-party account</i></div>
+      <div class="ps-2"><i><b>Note</b>: Not all Homebox feature may be supported with these domains</i></div>
+      </div>
+      </div>
+      <div class="row">
+      <div class="col">
+      ${cloudflareButton} :key: :globe: :currency-dollar: :sign-yield:
+      </div>
+      </div>
+      <div class="row p-1 ps-4">
+      <div class="col">
+      <p>Provide web site access via Cloudflare. Cloudflare can read all your user interactions, but it helps to
+      avoid hackers and internet denial of service attacks. This option is best for people who are willing to
+      accept _some_ risk of company / US government privacy snooping.</p>
+      
+      <div class="ps-2"><i><b>Future</b>: This feature is not yet available</i></div>
+      <div class="ps-2"><i><b>Advanced</b>: This option requires you to setup and configure internet domains and DNS mapping experience</i></div>
+      <div class="ps-2"><i><b>Note</b>: For low volume web sites, Cloudflare is typically free, but you may be required to pay for advanced services if your web services become significantly popular</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option requires you to pay for a domain name</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option requires a third-party account</i></div>
+      </div>
+      </div>
+      <div class="row">
+      <div class="col">
+      ${cloudflareTunnelButton} :key: :globe: :currency-dollar: :sign-yield:
+      </div>
+      </div>
+      <div class="row p-1 ps-4">
+      <div class="col">
+      <p>Provide web sites via Cloudflare Tunnel. This is the most secure way of protecting your internet content,
+      but it has limitations on only being usable for web content (HTTP web sites). If your ISP blocks web sites,
+      this is likely the most simple and ideal workaround.</p>
+      
+      <div class="ps-2"><i><b>Future</b>: This feature is not yet available</i></div>
+      <div class="ps-2"><i><b>Advanced</b>: This option requires you to setup and configure internet domains and DNS mapping experience</i></div>
+      <div class="ps-2"><i><b>Note</b>: For low volume web sites, Cloudflare is typically free, but you may be required to pay for advanced services if your web services become significantly popular</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option requires you to pay for a domain name</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option requires a third-party account</i></div>
+      </div>
+      </div>
+      <div class="row">
+      <div class="col">
+      ${customDomainButton} :key: :globe: :currency-dollar:
+      </div>
+      </div>
+      <div class="row p-1 ps-4">
+      <div class="col">
+      <p>Use your internet connection to host apps directly to the internet using your own purchased domain name.
+      This is great for enthusiasts.</p>
+      
+      <div class="ps-2"><i><b>Advanced</b>: This option requires you to setup and configure internet domains and DNS mapping experience</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option requires you to pay for a domain name</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option may not work correctly if your ISP blocks web sites</i></div>
+      <div class="ps-2"><i><b>Note</b>: This option requires a third-party account</i></div>
+      </div>
+      </div>
+      </div>
+components:
+  freeDomainButton:
+    type: input-button
+    label:
+      content: "Free *temporary* domain"
+    on_submit:
+      - expr: "JumpToPage('54562b8a-c071-4b02-acbc-91b71916e455')"
+  registeredDomainButton:
+    type: input-button
+    label:
+      content: "Free internet sub-domain"
+    format:
+      disabled: true
+  dyndnsButton:
+    type: input-button
+    label:
+      content: "Dynamic Domain Service"
+    format:
+      disabled: true
+  cloudflareButton:
+    type: input-button
+    label:
+      content: "Purchased Domain via Cloudflare"
+    format:
+      disabled: true
+  cloudflareTunnelButton:
+    type: input-button
+    label:
+      content: "Purchased domain via Cloudflare Tunnel"
+    format:
+      disabled: true
+  customDomainButton:
+    type: input-button
+    label:
+      content: "Purchased domain directly"
+--- # HomeboxWizardStep
+guid: 54562b8a-c071-4b02-acbc-91b71916e455
+description:
+  content: "Create a free 'temporary' domain"
+preload:
+  - setTemporaryInternet
+  - setTemporarySubnet
+actions:
+  setTemporaryInternet:
+    expr: |-
+      Set('temporaryInternetDomainZone', FdGetTemporaryDomain('INTERNET'))
+  setTemporarySubnet:
+    expr: |-
+      Set('temporaryPrivateDomainZone', FdGetTemporaryDomain('SUBNET'))
+validation:
+  - false
+layout:
+  markdown:
+    content: |-
+      With a free internet domain, you can get started learning to use Homebox to create and publish web sites and apps
+      for yourself and other internet users. Although this is a good option for getting started with Homebox, it is
+      recommended that you *eventually* use a permanent internet domain instead to publish web sites and apps to. 
+      
+      - Your temporary internet domain: `${temporaryInternetDomainText}`
+      
+        ${registerInternetButton}${unregisterInternetButton}
+      - Your temporary private network domain: `${temporaryPrivateDomainText}`
+      
+        ${registerPrivateButton}${unregisterPrivateButton}
+components:
+  temporaryInternetDomainText:
+    type: text-plain
+    init: temporaryInternetDomainZone
+  temporaryPrivateDomainText:
+    type: text-plain
+    init: temporaryPrivateDomainZone
+  registerInternetButton:
+    type: input-button
+    label:
+      content: "Register free *temporary* internet domain"
+    validation:
+      - "If(Has('domainZone', 'mappingProviderType', 'FINDERDIRECT_FREE_PUBLIC'), true, { Set('component.visible',false);false}, { Set('component.visible',true);true})"
+    on_submit:
+      - expr: "RegisterDomainZone(temporaryInternetDomainZone)"
+  unregisterInternetButton:
+    type: input-button
+    format:
+      nature: remove
+    label:
+      content: "Remove free *temporary* internet domain"
+    validation:
+      - "If(Has('domainZone', 'mappingProviderType', 'FINDERDIRECT_FREE_PUBLIC'), false, { Set('component.visible',false);false}, { Set('component.visible',true);true})"
+  registerPrivateButton:
+    type: input-button
+    label:
+      content: "Free *temporary* private domain"
+    validation:
+      - "If(Has('domainZone', 'mappingProviderType', 'FINDERDIRECT_FREE_PRIVATE'), true, { Set('component.visible',false);false}, { Set('component.visible',true);true})"
+    on_submit:
+      - expr: "RegisterDomainZone(temporaryPrivateDomainZone)"
+  unregisterPrivateButton:
+    type: input-button
+    label:
+      content: "Remove free *temporary* private domain"
+    format:
+      nature: remove
+    validation:
+      - "If(Has('domainZone', 'mappingProviderType', 'FINDERDIRECT_FREE_PRIVATE'), false, { Set('component.visible',false);false}, { Set('component.visible',true);true})"

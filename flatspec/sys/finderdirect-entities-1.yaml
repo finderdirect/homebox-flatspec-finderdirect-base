@@ -2,6 +2,7 @@
 guid: d230c54f-1796-488a-a8b6-c62894efdf67
 name: FinderDirect Entities
 version: 1
+distributor: finderdirect
 description:
   content: |-
     This set features allows Finderdirect based apps to install apps and establish baseline security.
@@ -37,6 +38,8 @@ parent_public_key_format: "RSA"
 parent_revocation_url: "https://crystalball.finderdirect.org/authority/itermediate/revocation"
 parent_signer_signature: "MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAw+7XNb43EQ8Cw4ctngW70XfJGm3N7SVvcYUUaMhuaQgjdHWZ2J570pT6cE759QEqCzR90HJ9j8qkakQolnWn+sVdR4K+JDNTbLjhART2aCZbVdxaDEW3CpHK9w+6JhbcfhHc9eYp/igWX/SKIz35zBB9lr/bLd4vZC3dJri0IVueFOLMiw5AhqyiODJInj/7uqOBdjdumG0qgBjB6vJEqiHdu6sEjs4Lg0HcusChAvzWFJBX2qulHQ1+IKyVjctZSLXI+OoUIYsXTyaCOJeWO4mscuS25GO9THvPg9Wh8Nh4dCp12P+sdCzY1Tmra6gSTn3aCvsVdmHs9f9mZQ4Vpy8ofJBd1tCNQYNmAu4uglxEpWjpc6E09q7YcvL/hX8gly+66LPd+t2+/U7Df2kUsMr1QzGxClIGe4mUt6mPMocNFgvZ299a5NxvC1OVc/GUx4iU6Ghr6TfGYq1kjRMXeVrjjbBoBglNek3mNLyYHUeVDnbopSiDZn62f7VPIYH3ubyrgzL++pmsspbBI7zYWaO9ESe0D5sv+82tKC4pFo4h9YW+jiX/B71PjeL7k8N8TZ8h8aG/boW7PFy/3qgpDlc2xs+3SrpkrMp7g30IOPvcXMffSqzI6jkhsgkbrQw2CM7WEqXowFSW37nfnL6xuYRP3cd32q5aLwKc4QU8InsCAwEAAQ=="
 parent_signer_signature_format: "HMAC-SHA512"
-
-
-# TODO sign all FinderDirect core entities here including the bootstrap homeservers?
+--- # HomeboxTrust
+guid: 423e7039-6ebd-4fe5-82e5-044cb493feae
+distributor: finderdirect
+scopes:
+  - "*"

@@ -3,6 +3,8 @@ name: Finderdirect BASE
 imports:
   - mysql-9.7.0.yaml
   - mariadb-10.yaml
+  - postgres-18-1.yaml
   - vchord-postgres-18-1-1.yaml
+  - vchord-postgres-18-X.yaml
 sub: [ ]
 cache_key: null

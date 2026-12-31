@@ -2,6 +2,7 @@
 guid: 7daf3365-139a-4d01-ad25-b0211f1e4805
 name: Roundcube
 version: Rolling Latest
+distributor: finderdirect
 description:
   content: |-
     A webmail suite which allows you to send and receive Email via a web interface.

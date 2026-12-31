@@ -1,0 +1,102 @@
+--- # HomeboxFeature
+guid: b51029eb-7ce3-4319-9abe-9e955c840e9a
+name: Vaultwarden
+version: Rolling Latest
+distributor: finderdirect
+description:
+  content: |-
+    A password manager that has support for Bitwarden compatible clients.
+--- # HomeboxApp
+guid: 071b045d-344e-4a98-938d-93bb262bb2ae
+name: Vaultwarden
+version: Rolling Latest
+description:
+  content: |-
+    A password manager that has support for Bitwarden compatible clients.
+spec:
+  name: vaultwarden/server
+  label: 1.37.5-alpine
+  release: 'fd0'
+  security:
+    security_bypass: true
+    security_category: APP_PURE
+  custom:
+    writable_temp: true
+    daemon_type: STATEFUL
+  network_ports:
+    - id: 0
+      name: "HTTP Port"
+      description:
+        content: |-
+          This is the communication port used to plug Vault warden into the various Bitwarden clients
+      port_number: 80
+      protocol: "HTTP"
+      mandatory: true
+      multi: false
+      remappable: true
+      supported_network_types:
+        - "INTERNET"
+        - "SUBNET"
+      hostname_suggestions:
+        - "vault"
+        - "vault-{instanceId}"
+        - "vaultwarden"
+        - "vaultwarden-{instanceId}"
+  environment_variables:
+    - id: 0
+      description:
+        content: |-
+          Timezone - Determines which time zone you prefer to be seen in the app.
+      key: TZ
+      mandatory: true
+      secret: false
+      selection_type: "PICKLIST"
+      selection_cvalue: "Set('selection_default',Env('TZ'));TimezoneMap()"
+    - id: 1
+      key: PUID
+      value: "9999"
+      mandatory: true
+      secret: false
+      user_override: false
+    - id: 2
+      key: PGID
+      value: "9999"
+      mandatory: true
+      secret: false
+      user_override: false
+    - id: 3
+      key: DOMAIN
+      cvalue: |-
+        Concat('https://', NullFault(ports[0].instances[0].domainName))
+      mandatory: true
+      secret: false
+      user_override: false
+  storage_locations:
+    - id: 0
+      description:
+        content: |-
+          Location of the Vaultwarden data
+      mandatory: true
+      user_override: false
+      symbolic_name: data
+      multi: false
+      size_approximation: MBS
+      system_auto: true
+      storage_location_guidance: [ '{apphome}/data' ]
+      read_only: false
+      container_path_mapping: '/data'
+      backup: ALWAYS
+  hardware_requirements:
+    - mandatory: true
+      one_of:
+        - arch: AMD64
+          machine: null
+          os: LINUX
+          os_variant: null
+        - arch: AARCH64
+          machine: null
+          os: LINUX
+          os_variant: null
+      description:
+        content: |-
+          This app is only supported on AMD X64 or ARM 64 based hardware systems

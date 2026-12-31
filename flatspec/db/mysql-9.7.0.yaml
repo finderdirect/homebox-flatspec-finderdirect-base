@@ -2,6 +2,7 @@
 guid: b041643b-caab-4b81-b337-cdc97815e043
 name: MySQL
 version: 9.7.0
+distributor: finderdirect
 description:
   content: |-
     A standalone database which is used by other apps to store important app data.

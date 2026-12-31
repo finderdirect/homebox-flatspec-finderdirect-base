@@ -2,6 +2,7 @@
 guid: 38b50b39-9921-495d-b7dc-cfea9d5229f1
 name: Gitea
 version: Rolling Update
+distributor: finderdirect
 description:
   content: |-
     A self-hosted GIT repository for software development and community tools to support the development of the

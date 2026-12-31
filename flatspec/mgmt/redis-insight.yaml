@@ -2,6 +2,7 @@
 guid: 55af367a-08ff-4cad-a1fa-8ad18c6ac71a
 name: Redis Insight
 version: Latest
+distributor: finderdirect
 description:
   content: |-
     A development tool to interact with Redis in order to diagnose issues or view application data.
